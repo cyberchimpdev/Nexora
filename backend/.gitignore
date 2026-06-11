@@ -1,0 +1,24 @@
+# Python Environment & Virtual Envs
+venv/
+.venv/
+env/
+__pycache__/
+*.pyc
+
+# JavaScript Environment & Packages
+node_modules/
+dist/
+.vite/
+
+# Database Files
+*.sqlite3
+*.db
+
+# Environment Secrets & Credentials
+.env
+.env.local
+.env.*.local
+
+# Operating System Files
+.DS_Store
+Thumbs.db
