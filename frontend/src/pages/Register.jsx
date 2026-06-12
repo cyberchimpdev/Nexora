@@ -4,7 +4,6 @@ import {
   Building2,
   Lightbulb,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
@@ -13,6 +12,7 @@ import { motion } from "framer-motion";
 import Button from "../components/common/Button";
 import Input from "../components/common/Input";
 import useAuth from "../hooks/useAuth";
+import logo from "../assets/logo.png";
 
 const roles = [
   {
@@ -34,7 +34,7 @@ function redirectByRole(user, navigate) {
     user.role === "investor"
       ? "/investor/dashboard"
       : "/entrepreneur/dashboard",
-    { replace: true },
+    { replace: true }
   );
 }
 
@@ -85,7 +85,7 @@ function Register() {
     <main className="relative min-h-screen overflow-hidden bg-[var(--surface)] text-[var(--text-primary)]">
       <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute left-1/2 top-[-22rem] h-[46rem] w-[46rem] -translate-x-1/2 rounded-full bg-[#A7F36F]/20 blur-[170px]" />
-        <div className="absolute right-[-16rem] bottom-[-18rem] h-[38rem] w-[38rem] rounded-full bg-emerald-500/10 blur-[160px]" />
+        <div className="absolute bottom-[-18rem] right-[-16rem] h-[38rem] w-[38rem] rounded-full bg-emerald-500/10 blur-[160px]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:76px_76px] opacity-20" />
       </div>
 
@@ -97,19 +97,27 @@ function Register() {
             transition={{ duration: 0.55, ease: "easeOut" }}
             className="mb-8 text-center"
           >
-            <Link
-              to="/"
-              className="inline-flex items-center justify-center gap-3"
-            >
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-[#A7F36F] text-black">
-                <Sparkles size={20} />
-              </span>
-              <span className="font-display text-3xl font-black tracking-[-0.05em]">
-                Nexora
-              </span>
+            <Link to="/" className="inline-flex items-center justify-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--panel)] p-1 shadow-sm">
+                <img
+                  src={logo}
+                  alt="Nexora"
+                  className="h-full w-full object-contain"
+                />
+              </div>
+
+              <div className="text-left">
+                <p className="font-display text-3xl font-black tracking-[-0.06em] text-[var(--text-primary)]">
+                  Nexora
+                </p>
+
+                <p className="text-[10px] font-black uppercase tracking-[0.22em] text-[var(--text-secondary)]">
+                  Team BugZero
+                </p>
+              </div>
             </Link>
 
-            <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--panel)] px-4 py-2 text-sm font-bold text-[var(--text-secondary)]">
+            <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--panel)] px-4 py-2 text-sm font-bold text-[var(--text-secondary)] shadow-sm">
               <ShieldCheck size={15} className="text-emerald-500" />
               Role-based workspace setup
             </div>
@@ -119,12 +127,13 @@ function Register() {
             initial={{ opacity: 0, y: 30, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
-            className="rounded-[2.25rem] border border-[var(--border-soft)] bg-[var(--panel)]/85 p-6 shadow-[var(--shadow-soft)] backdrop-blur-2xl sm:p-8"
+            className="rounded-[2.5rem] border border-[var(--border-soft)] bg-[var(--panel)]/90 p-6 shadow-[var(--shadow-soft)] backdrop-blur-3xl sm:p-8"
           >
             <div className="text-center">
               <h1 className="font-display text-4xl font-black tracking-[-0.06em] text-[var(--text-primary)]">
                 Create account
               </h1>
+
               <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
                 Choose your role and start with the right Nexora workspace.
               </p>
@@ -147,7 +156,7 @@ function Register() {
                       key={role.value}
                       type="button"
                       onClick={() => updateField("role", role.value)}
-                      className={`rounded-[1.5rem] border p-5 text-left transition hover:-translate-y-0.5 ${
+                      className={`rounded-[1.5rem] border p-5 text-left transition duration-300 hover:-translate-y-1 ${
                         active
                           ? "border-[#A7F36F] bg-[#A7F36F]/12 shadow-[0_18px_50px_-34px_rgba(167,243,111,0.7)]"
                           : "border-[var(--border-soft)] bg-[var(--panel-soft)] hover:bg-[var(--panel)]"
@@ -166,6 +175,7 @@ function Register() {
                       <h3 className="font-display text-lg font-black tracking-[-0.04em] text-[var(--text-primary)]">
                         {role.title}
                       </h3>
+
                       <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">
                         {role.description}
                       </p>

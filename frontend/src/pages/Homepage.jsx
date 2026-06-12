@@ -16,11 +16,12 @@ import {
   Menu,
   Rocket,
   Shield,
-  Sparkles,
   Target,
   X,
   Zap,
 } from "lucide-react";
+
+import logo from "../assets/logo.png";
 
 const navItems = [
   { label: "Platform", href: "#platform" },
@@ -77,6 +78,14 @@ function fadeUp(delay = 0) {
     viewport: { once: true, margin: "-70px" },
     transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] },
   };
+}
+
+function LogoMark() {
+  return (
+    <div className="logo-icon">
+      <img src={logo} alt="Nexora" />
+    </div>
+  );
 }
 
 function HomePage() {
@@ -214,25 +223,35 @@ function HomePage() {
         }
 
         .logo-icon {
-          width: 40px;
-          height: 40px;
-          display: grid;
-          place-items: center;
-          border-radius: 999px;
-          background: #A7F36F;
-          color: #050806;
+          width: 42px;
+          height: 42px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+          border-radius: 14px;
+          background: var(--panel);
+          border: 1px solid var(--border-soft);
           transition: 0.25s ease;
         }
 
+        .logo-icon img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          padding: 6px;
+        }
+
         .logo-wrap:hover .logo-icon {
-          transform: rotate(10deg) scale(1.04);
+          transform: translateY(-2px) scale(1.04);
+          box-shadow: 0 12px 28px rgba(167, 243, 111, 0.18);
         }
 
         .logo-name {
           display: block;
           font-family: var(--font-display);
           font-size: 18px;
-          font-weight: 800;
+          font-weight: 900;
           letter-spacing: -0.04em;
         }
 
@@ -240,7 +259,7 @@ function HomePage() {
           display: block;
           margin-top: -2px;
           font-size: 9px;
-          font-weight: 800;
+          font-weight: 900;
           letter-spacing: 0.18em;
           text-transform: uppercase;
           color: var(--text-secondary);
@@ -262,7 +281,7 @@ function HomePage() {
           color: var(--text-secondary);
           text-decoration: none;
           font-size: 13px;
-          font-weight: 700;
+          font-weight: 800;
           transition: 0.2s ease;
         }
 
@@ -283,7 +302,7 @@ function HomePage() {
           color: var(--text-secondary);
           text-decoration: none;
           font-size: 13px;
-          font-weight: 800;
+          font-weight: 900;
           transition: 0.2s ease;
         }
 
@@ -426,7 +445,7 @@ function HomePage() {
         }
 
         .hero-title {
-          max-width: 900px;
+          max-width: 980px;
           font-family: var(--font-display);
           font-size: clamp(46px, 8vw, 96px);
           font-weight: 900;
@@ -440,7 +459,7 @@ function HomePage() {
         }
 
         .hero-sub {
-          max-width: 620px;
+          max-width: 660px;
           margin-top: 24px;
           color: var(--text-secondary);
           font-size: 16px;
@@ -470,7 +489,7 @@ function HomePage() {
           gap: 8px;
           color: var(--text-secondary);
           font-size: 13px;
-          font-weight: 700;
+          font-weight: 800;
         }
 
         .trust-item svg {
@@ -601,7 +620,6 @@ function HomePage() {
         }
 
         .workflow-track {
-          position: relative;
           display: grid;
           grid-template-columns: repeat(5, 1fr);
           gap: 12px;
@@ -1001,12 +1019,10 @@ function HomePage() {
           className={`nav-inner${scrolled ? " scrolled" : ""}`}
         >
           <a href="#hero" className="logo-wrap" onClick={scrollTo("hero")}>
-            <div className="logo-icon">
-              <Sparkles size={17} />
-            </div>
+            <LogoMark />
             <div>
               <span className="logo-name">Nexora</span>
-              <span className="logo-sub">Startup Intelligence</span>
+              <span className="logo-sub">Where Ideas Meet Investors</span>
             </div>
           </a>
 
@@ -1054,7 +1070,7 @@ function HomePage() {
             transition={{ duration: 0.85, delay: 0.08 }}
             className="hero-title"
           >
-            Turn raw ideas into <em>investor-ready concepts.</em>
+            Turn startup ideas into <em>investor-ready opportunities.</em>
           </motion.h1>
 
           <motion.p
@@ -1078,7 +1094,7 @@ function HomePage() {
               className="btn-primary-lg"
               onClick={() => navigate("/register")}
             >
-              Analyze your idea <ArrowRight size={17} />
+              Validate Your Startup Idea <ArrowRight size={17} />
             </button>
             <Link to="/login" className="btn-secondary-lg">
               Founder login
@@ -1087,9 +1103,9 @@ function HomePage() {
 
           <div className="hero-trust">
             {[
-              { icon: CheckCircle2, text: "Built for hackathon MVP" },
               { icon: Shield, text: "Founder-first validation" },
               { icon: Globe, text: "SDG 8 aligned" },
+              { icon: CheckCircle2, text: "Investor-ready reports" },
             ].map(({ icon: Icon, text }) => (
               <div className="trust-item" key={text}>
                 <Icon size={15} /> {text}
@@ -1255,9 +1271,7 @@ function HomePage() {
       <footer className="footer">
         <div className="footer-inner">
           <a href="#hero" className="logo-wrap" onClick={scrollTo("hero")}>
-            <div className="logo-icon">
-              <Sparkles size={17} />
-            </div>
+            <LogoMark />
             <span className="logo-name">Nexora</span>
           </a>
 

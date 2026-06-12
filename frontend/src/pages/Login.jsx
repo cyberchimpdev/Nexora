@@ -1,5 +1,5 @@
 import { GoogleLogin } from "@react-oauth/google";
-import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ShieldCheck } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import Button from "../components/common/Button";
 import Input from "../components/common/Input";
 import useAuth from "../hooks/useAuth";
+import logo from "../assets/logo.png";
 
 function redirectByRole(user, navigate) {
   navigate(
@@ -50,10 +51,10 @@ function Login() {
   };
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-(--surface) text-(--text-primary)">
+    <main className="relative min-h-screen overflow-hidden bg-[var(--surface)] text-[var(--text-primary)]">
       <div className="pointer-events-none fixed inset-0 z-0">
         <div className="absolute left-1/2 top-88 h-184 w-184 -translate-x-1/2 rounded-full bg-[#A7F36F]/20 blur-[170px]" />
-        <div className="absolute right-64 bottom-72 h-[38rem] w-[38rem] rounded-full bg-emerald-500/10 blur-[160px]" />
+        <div className="absolute bottom-72 right-64 h-[38rem] w-[38rem] rounded-full bg-emerald-500/10 blur-[160px]" />
         <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:76px_76px] opacity-20" />
       </div>
 
@@ -69,15 +70,20 @@ function Login() {
               to="/"
               className="inline-flex items-center justify-center gap-3"
             >
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-[#A7F36F] text-black">
-                <Sparkles size={20} />
+              <span className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--panel)] p-1 shadow-sm">
+                <img
+                  src={logo}
+                  alt="Nexora"
+                  className="h-full w-full object-contain"
+                />
               </span>
-              <span className="font-display text-3xl font-black tracking-tighter">
+
+              <span className="font-display text-3xl font-black tracking-[-0.06em] text-[var(--text-primary)]">
                 Nexora
               </span>
             </Link>
 
-            <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-(--border-soft) bg-(--panel)px-4 py-2 text-sm font-bold text-(--text-secondary)">
+            <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--panel)] px-4 py-2 text-sm font-bold text-[var(--text-secondary)] shadow-sm">
               <ShieldCheck size={15} className="text-emerald-500" />
               Secure workspace access
             </div>
@@ -87,13 +93,14 @@ function Login() {
             initial={{ opacity: 0, y: 30, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
-            className="rounded-[2.25rem] border border-(--border-soft) bg-(--panel)/85 p-6 shadow-(--shadow-soft) backdrop-blur-2xl sm:p-8"
+            className="rounded-[2.25rem] border border-[var(--border-soft)] bg-[var(--panel)]/85 p-6 shadow-[var(--shadow-soft)] backdrop-blur-2xl sm:p-8"
           >
             <div className="text-center">
-              <h1 className="font-display text-4xl font-black tracking-[-0.06em] text-(--text-primary)">
+              <h1 className="font-display text-4xl font-black tracking-[-0.06em] text-[var(--text-primary)]">
                 Welcome back
               </h1>
-              <p className="mt-3 text-sm leading-6 text-(--text-secondary)">
+
+              <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
                 Sign in to continue validating ideas, managing reports, and
                 exploring investor conversations.
               </p>
@@ -138,11 +145,11 @@ function Login() {
             </form>
 
             <div className="my-7 flex items-center gap-3">
-              <div className="h-px flex-1 bg-(--border-soft)" />
-              <span className="text-xs font-black text-(--text-secondary)">
+              <div className="h-px flex-1 bg-[var(--border-soft)]" />
+              <span className="text-xs font-black text-[var(--text-secondary)]">
                 OR
               </span>
-              <div className="h-px flex-1 bg-(--border-soft)" />
+              <div className="h-px flex-1 bg-[var(--border-soft)]" />
             </div>
 
             <div className="flex justify-center">
@@ -157,7 +164,7 @@ function Login() {
               />
             </div>
 
-            <p className="mt-7 text-center text-sm text-(--text-secondary)">
+            <p className="mt-7 text-center text-sm text-[var(--text-secondary)]">
               New to Nexora?{" "}
               <Link
                 to="/register"

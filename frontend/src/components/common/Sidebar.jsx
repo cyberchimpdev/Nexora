@@ -7,7 +7,6 @@ import {
   Menu,
   MessageCircle,
   Settings,
-  Sparkles,
   User,
   WalletCards,
   X,
@@ -17,6 +16,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
 import useAuth from "../../hooks/useAuth";
+import logo from "../../assets/logo.png";
 
 const entrepreneurLinks = [
   {
@@ -41,6 +41,29 @@ const investorLinks = [
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
+function BrandMark({ role }) {
+  return (
+    <div className="flex items-center gap-3">
+      <motion.div
+        whileHover={{ scale: 1.04, rotate: -2 }}
+        whileTap={{ scale: 0.96 }}
+        className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-[var(--panel-soft)] p-1 shadow-sm"
+      >
+        <img src={logo} alt="Nexora" className="h-full w-full object-contain" />
+      </motion.div>
+
+      <div className="min-w-0">
+        <p className="font-display text-2xl font-black tracking-[-0.06em] text-[var(--text-primary)]">
+          Nexora
+        </p>
+        <p className="-mt-0.5 truncate text-[10px] font-black uppercase tracking-[0.22em] text-[var(--text-secondary)]">
+          {role || "workspace"}
+        </p>
+      </div>
+    </div>
+  );
+}
+
 function SidebarContent({ onNavigate }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -50,25 +73,13 @@ function SidebarContent({ onNavigate }) {
   const handleLogout = () => {
     logout();
     navigate("/", { replace: true });
+    onNavigate?.();
   };
 
   return (
     <div className="flex h-full flex-col bg-[var(--panel)] text-[var(--text-primary)]">
       <div className="border-b border-[var(--border-soft)] px-5 py-5">
-        <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
-            <Sparkles size={20} />
-          </div>
-
-          <div>
-            <div className="font-display text-2xl font-black tracking-[-0.06em]">
-              Nexora
-            </div>
-            <p className="-mt-0.5 text-[10px] font-black uppercase tracking-[0.22em] text-[var(--text-secondary)]">
-              {user?.role || "workspace"}
-            </p>
-          </div>
-        </div>
+        <BrandMark role={user?.role} />
       </div>
 
       <nav className="scrollbar-clean min-h-0 flex-1 overflow-y-auto px-3 py-4">
@@ -107,7 +118,7 @@ function SidebarContent({ onNavigate }) {
             {user?.full_name || "Nexora User"}
           </p>
           <p className="mt-1 truncate text-xs font-semibold text-[var(--text-secondary)]">
-            {user?.email}
+            {user?.email || "workspace@nexora.app"}
           </p>
         </div>
 

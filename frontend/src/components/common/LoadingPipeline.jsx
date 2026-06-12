@@ -1,4 +1,7 @@
 import { CheckCircle2, Loader2 } from "lucide-react";
+import { motion } from "framer-motion";
+
+import logo from "../../assets/logo.png";
 
 const steps = [
   "Reading founder input",
@@ -12,8 +15,22 @@ function LoadingPipeline({ activeStep = 0 }) {
   return (
     <div className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
       <div className="flex items-center gap-3">
-        <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
-          <Loader2 size={20} className="animate-spin" />
+        <div className="relative shrink-0">
+          <motion.div
+            animate={{ y: [0, -4, 0] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+            className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border border-[var(--border-soft)] bg-white p-1 shadow-sm"
+          >
+            <img
+              src={logo}
+              alt="Nexora"
+              className="h-full w-full object-contain"
+            />
+          </motion.div>
+
+          <div className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full border border-[var(--panel)] bg-[#A7F36F] text-black">
+            <Loader2 size={13} className="animate-spin" />
+          </div>
         </div>
 
         <div>
