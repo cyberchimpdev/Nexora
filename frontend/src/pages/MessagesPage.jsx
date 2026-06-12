@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { MessageCircle } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 import Sidebar from "../components/common/Sidebar";
 import ChatWindow from "../components/chat/ChatWindow";
@@ -44,8 +45,35 @@ function normalizeConversation(conversation, userRole) {
   };
 }
 
+function buildProfilePreview(conversation, focus, currentRole) {
+  const isInvestor = focus === "investor";
+  const name = isInvestor
+    ? conversation.investor_name
+    : conversation.entrepreneur_name;
+  const roleLabel = isInvestor ? "Investor profile" : "Founder profile";
+  const relation = isInvestor
+    ? currentRole === "investor"
+      ? "Your investor identity"
+      : "Deal investor"
+    : currentRole === "investor"
+      ? "Deal founder"
+      : "Your founder identity";
+
+  return {
+    focus,
+    roleLabel,
+    name: name || "Nexora User",
+    userId: isInvestor ? conversation.investor : conversation.entrepreneur,
+    relation,
+    startup_name: conversation.startup_name,
+    startup_category: conversation.startup_category || "Startup",
+    status: conversation.status,
+  };
+}
+
 function MessagesPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const currentRole = user?.role || "investor";
 
   const [conversations, setConversations] = useState([]);
@@ -54,6 +82,7 @@ function MessagesPage() {
   const [search, setSearch] = useState("");
   const [loadingList, setLoadingList] = useState(true);
   const [loadingThread, setLoadingThread] = useState(false);
+  const [profilePreview, setProfilePreview] = useState(null);
   const [error, setError] = useState("");
 
   const loadConversations = useCallback(async () => {
@@ -119,6 +148,10 @@ function MessagesPage() {
   }, [activeConversationId, loadActiveConversation]);
 
   useEffect(() => {
+    setProfilePreview(null);
+  }, [activeConversationId]);
+
+  useEffect(() => {
     const intervalId = setInterval(() => {
       void loadConversations();
 
@@ -181,6 +214,37 @@ function MessagesPage() {
     }
   };
 
+  const handleShowProfile = (
+    conversation,
+    focus = currentRole === "investor" ? "entrepreneur" : "investor",
+  ) => {
+    setProfilePreview(buildProfilePreview(conversation, focus, currentRole));
+  };
+
+  const handleOpenCounterpartProfile = (conversation) => {
+    const counterpartId =
+      currentRole === "investor"
+        ? conversation.entrepreneur
+        : conversation.investor;
+
+    if (!counterpartId) {
+      handleShowProfile(conversation);
+      return;
+    }
+
+    navigate(`/profile/${counterpartId}`);
+  };
+
+  const handleCloseProfile = () => {
+    setProfilePreview(null);
+  };
+
+  const handleOpenFullProfile = () => {
+    if (!profilePreview?.userId) return;
+
+    navigate(`/profile/${profilePreview.userId}`);
+  };
+
   const handleStatusChange = async (conversationId, status) => {
     try {
       await updateConversationStatus(conversationId, status);
@@ -210,7 +274,7 @@ function MessagesPage() {
       ) : null}
 
       <main className="h-screen">
-        <div className="grid h-full grid-cols-1 overflow-hidden lg:grid-cols-[380px_1fr]">
+        <div className="grid h-full min-h-0 grid-cols-1 overflow-hidden lg:grid-cols-[320px_1fr]">
           {loadingList ? (
             <aside className="border-r border-slate-200 bg-white p-4">
               <div className="h-10 w-40 animate-pulse rounded bg-slate-200" />
@@ -218,7 +282,7 @@ function MessagesPage() {
                 {[1, 2, 3].map((item) => (
                   <div
                     key={item}
-                    className="h-28 animate-pulse rounded-[26px] border border-slate-200 bg-slate-50"
+                    className="h-20 animate-pulse rounded-[26px] border border-slate-200 bg-slate-50"
                   />
                 ))}
               </div>
@@ -228,27 +292,131 @@ function MessagesPage() {
               conversations={filteredConversations}
               activeConversationId={activeConversationId}
               onSelectConversation={setActiveConversationId}
+              onShowProfile={handleShowProfile}
               search={search}
               onSearchChange={setSearch}
             />
           )}
 
           {loadingThread ? (
-            <section className="flex h-full items-center justify-center bg-slate-50">
+            <section className="flex h-full items-center justify-center bg-slate-50 p-6">
               <div className="rounded-2xl border border-slate-200 bg-white px-6 py-4 text-sm font-medium text-slate-500 shadow-sm">
                 Loading conversation...
               </div>
             </section>
           ) : activeConversation ? (
-            <ChatWindow
-              conversation={activeConversation}
-              currentRole={currentRole}
-              onSendMessage={handleSendMessage}
-              onStatusChange={handleStatusChange}
-            />
+            <div className="flex h-full min-h-0 flex-col overflow-hidden">
+              {profilePreview ? (
+                <div className="border-b border-slate-200 bg-white px-4 py-4">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="text-xs uppercase tracking-[0.24em] text-slate-400">
+                        Profile showcase
+                      </p>
+                      <h3 className="mt-1 text-lg font-semibold text-slate-950">
+                        {profilePreview.roleLabel}
+                      </h3>
+                      <p className="mt-1 text-sm text-slate-500">
+                        {profilePreview.name}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {profilePreview.relation}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleShowProfile(activeConversation, "entrepreneur")
+                        }
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                          profilePreview.focus === "entrepreneur"
+                            ? "border-[#A7F36F] bg-[#F0FFE3] text-slate-950"
+                            : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        Founder
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleShowProfile(activeConversation, "investor")
+                        }
+                        className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
+                          profilePreview.focus === "investor"
+                            ? "border-[#A7F36F] bg-[#F0FFE3] text-slate-950"
+                            : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        Investor
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCloseProfile}
+                        className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+                      >
+                        Close
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleOpenFullProfile}
+                        className="rounded-full border border-[#A7F36F] bg-[#F0FFE3] px-3 py-1 text-xs font-semibold text-slate-950 transition hover:shadow-sm"
+                      >
+                        Open profile
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-3xl bg-slate-50 p-4 text-sm text-slate-700">
+                      <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                        Project
+                      </p>
+                      <p className="mt-2 font-semibold text-slate-950">
+                        {profilePreview.startup_name}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {profilePreview.startup_category}
+                      </p>
+                    </div>
+
+                    <div className="rounded-3xl bg-slate-50 p-4 text-sm text-slate-700">
+                      <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                        Current view
+                      </p>
+                      <p className="mt-2 font-semibold text-slate-950">
+                        {profilePreview.roleLabel}
+                      </p>
+                      <p className="mt-1 text-xs text-slate-500">
+                        {profilePreview.name}
+                      </p>
+                    </div>
+
+                    <div className="rounded-3xl bg-slate-50 p-4 text-sm text-slate-700">
+                      <p className="text-xs uppercase tracking-[0.2em] text-slate-400">
+                        Deal status
+                      </p>
+                      <p className="mt-2 font-semibold capitalize text-slate-950">
+                        {profilePreview.status?.replace("_", " ")}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              <ChatWindow
+                conversation={activeConversation}
+                currentRole={currentRole}
+                onSendMessage={handleSendMessage}
+                onStatusChange={handleStatusChange}
+                onShowProfile={handleShowProfile}
+                onOpenProfile={handleOpenCounterpartProfile}
+              />
+            </div>
           ) : (
             <section className="flex h-full items-center justify-center bg-slate-50 p-6">
-              <div className="max-w-md rounded-4xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+              <div className="max-w-md rounded-4xl border border-slate-200 bg-white p-8 text-center shadow-sm soft-shadow">
                 <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-[#07120D] text-[#A7F36F]">
                   <MessageCircle size={28} />
                 </div>

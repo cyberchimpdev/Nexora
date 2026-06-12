@@ -90,7 +90,7 @@ function MyConceptsPage() {
       title="My Concepts"
       description="Manage your startup concepts, drafts, and marketplace-ready opportunities."
     >
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
+      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
 
         <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
@@ -158,7 +158,7 @@ function MyConceptsPage() {
           ))}
         </section>
       ) : concepts.length === 0 ? (
-        <section className="mt-6 rounded-[34px] border border-slate-200 bg-white p-10 text-center shadow-sm">
+        <section className="mt-6 rounded-[34px] border border-slate-200 bg-white p-10 text-center shadow-sm soft-shadow">
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-[#07120D] text-[#A7F36F]">
             <Plus size={28} />
           </div>

@@ -79,7 +79,7 @@ function InvestorDashboardPage() {
         </div>
       ) : null}
 
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
+      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
 
         <div className="relative z-10 grid gap-8 xl:grid-cols-[1fr_0.44fr] xl:items-center">
@@ -112,7 +112,7 @@ function InvestorDashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur">
+          <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur soft-shadow">
             <WalletCards size={24} className="text-[#A7F36F]" />
             <h3 className="mt-5 font-display text-2xl font-semibold">
               Current Preference

@@ -48,8 +48,11 @@ function EntrepreneurDashboardPage() {
           <div>
             <Badge variant="success">Founder Mode</Badge>
             <h2 className="mt-5 max-w-3xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Welcome, {user?.full_name || "Founder"}. Build your next
-              investor-ready concept.
+              Welcome, {user?.full_name || "Founder"}.
+              <br />
+              <h4 className="mt-5 max-w-3xl font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+                Build your next investor-ready concept.
+              </h4>
             </h2>
             <p className="mt-4 max-w-2xl text-sm leading-7 text-white/55">
               Start with a raw problem, generate a structured startup report,

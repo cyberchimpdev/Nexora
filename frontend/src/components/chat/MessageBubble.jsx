@@ -6,10 +6,10 @@ function MessageBubble({ message, currentRole }) {
   return (
     <div className={`flex ${isOwnMessage ? "justify-end" : "justify-start"}`}>
       <div
-        className={`max-w-[78%] rounded-2xl px-4 py-3 ${
+        className={`max-w-[78%] rounded-[1.75rem] px-5 py-4 shadow-sm ${
           isOwnMessage
-            ? "rounded-br-md bg-primary text-white"
-            : "rounded-bl-md bg-slate-100 text-textPrimary"
+            ? "rounded-br-[0.9rem] bg-primary text-white"
+            : "rounded-bl-[0.9rem] bg-slate-100 text-textPrimary"
         }`}
       >
         <p className="text-sm leading-6">{message.body}</p>

@@ -33,13 +33,11 @@ function SettingsPage() {
       ...current,
       [key]: !current[key],
     }));
-
     setSaved(false);
   };
 
   const handleSave = () => {
     localStorage.setItem("nexora_settings", JSON.stringify(settings));
-
     setSaved(true);
   };
 
@@ -48,7 +46,7 @@ function SettingsPage() {
       title="Settings"
       description="Manage notifications, privacy, preferences, and account controls."
     >
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
+      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
 
         <div className="relative z-10 grid gap-8 xl:grid-cols-[1fr_0.42fr] xl:items-center">
@@ -64,7 +62,7 @@ function SettingsPage() {
 
             <p className="mt-4 max-w-3xl text-sm leading-7 text-white/58">
               Control notifications, privacy settings, appearance, and account
-              preferences from a single location.
+              preferences from one place.
             </p>
           </div>
 
@@ -88,7 +86,6 @@ function SettingsPage() {
       ) : null}
 
       <section className="mt-6 grid gap-6 xl:grid-cols-2">
-        {/* Notifications */}
         <div className="card p-6">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-[#07120D] p-3 text-[#A7F36F]">
@@ -106,37 +103,13 @@ function SettingsPage() {
           </div>
 
           <div className="space-y-4">
-            <ToggleCard
-              title="Email Notifications"
-              description="Receive updates through email."
-              enabled={settings.email_notifications}
-              onToggle={() => updateSetting("email_notifications")}
-            />
-
-            <ToggleCard
-              title="Investor Messages"
-              description="Receive notifications for new messages."
-              enabled={settings.investor_messages}
-              onToggle={() => updateSetting("investor_messages")}
-            />
-
-            <ToggleCard
-              title="Startup Updates"
-              description="Notify when startup status changes."
-              enabled={settings.startup_updates}
-              onToggle={() => updateSetting("startup_updates")}
-            />
-
-            <ToggleCard
-              title="Marketing Updates"
-              description="Receive product announcements."
-              enabled={settings.marketing_updates}
-              onToggle={() => updateSetting("marketing_updates")}
-            />
+            <ToggleCard title="Email Notifications" description="Receive updates through email." enabled={settings.email_notifications} onToggle={() => updateSetting("email_notifications")} />
+            <ToggleCard title="Investor Messages" description="Receive notifications for new messages." enabled={settings.investor_messages} onToggle={() => updateSetting("investor_messages")} />
+            <ToggleCard title="Startup Updates" description="Notify when startup status changes." enabled={settings.startup_updates} onToggle={() => updateSetting("startup_updates")} />
+            <ToggleCard title="Marketing Updates" description="Receive product announcements." enabled={settings.marketing_updates} onToggle={() => updateSetting("marketing_updates")} />
           </div>
         </div>
 
-        {/* Appearance */}
         <div className="card p-6">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-indigo-50 p-3 text-indigo-700">
@@ -147,21 +120,13 @@ function SettingsPage() {
               <h2 className="font-display text-2xl font-semibold">
                 Appearance
               </h2>
-              <p className="text-sm text-slate-500">
-                Personalize visual preferences.
-              </p>
+              <p className="text-sm text-slate-500">Personalize visual preferences.</p>
             </div>
           </div>
 
-          <ToggleCard
-            title="Dark Mode"
-            description="Enable dark appearance (UI integration later)."
-            enabled={settings.dark_mode}
-            onToggle={() => updateSetting("dark_mode")}
-          />
+          <ToggleCard title="Dark Mode" description="Enable dark appearance (UI integration later)." enabled={settings.dark_mode} onToggle={() => updateSetting("dark_mode")} />
         </div>
 
-        {/* Privacy */}
         <div className="card p-6">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
@@ -170,21 +135,13 @@ function SettingsPage() {
 
             <div>
               <h2 className="font-display text-2xl font-semibold">Privacy</h2>
-              <p className="text-sm text-slate-500">
-                Manage profile visibility.
-              </p>
+              <p className="text-sm text-slate-500">Manage profile visibility.</p>
             </div>
           </div>
 
-          <ToggleCard
-            title="Public Profile"
-            description="Allow others to view your public profile."
-            enabled={settings.public_profile}
-            onToggle={() => updateSetting("public_profile")}
-          />
+          <ToggleCard title="Public Profile" description="Allow others to view your public profile." enabled={settings.public_profile} onToggle={() => updateSetting("public_profile")} />
         </div>
 
-        {/* Danger Zone */}
         <div className="card border-rose-200 p-6">
           <div className="mb-6 flex items-center gap-3">
             <div className="rounded-2xl bg-rose-50 p-3 text-rose-700">
@@ -195,9 +152,7 @@ function SettingsPage() {
               <h2 className="font-display text-2xl font-semibold text-rose-700">
                 Account Actions
               </h2>
-              <p className="text-sm text-slate-500">
-                Logout and account-related actions.
-              </p>
+              <p className="text-sm text-slate-500">Logout and account-related actions.</p>
             </div>
           </div>
 
@@ -208,7 +163,7 @@ function SettingsPage() {
         </div>
       </section>
 
-      <div className="mt-6">
+      <div className="mt-6 flex flex-wrap gap-3">
         <Button onClick={handleSave} className="bg-[#07120D] hover:bg-black">
           <Save size={17} />
           Save Settings

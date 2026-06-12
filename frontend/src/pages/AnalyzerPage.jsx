@@ -19,17 +19,63 @@ import Textarea from "../components/common/Textarea";
 import LoadingPipeline from "../components/common/LoadingPipeline";
 import { analyzeConcept, getDemoScenario } from "../services/aiService";
 
+const categories = [
+  "Education",
+  "Health",
+  "Retail",
+  "Logistics",
+  "Technology",
+  "Green Business",
+  "Tourism",
+  "Finance",
+  "Agriculture / Food",
+  "Manufacturing",
+  "Local Services",
+  "Creative Economy",
+  "Construction",
+  "Clean Energy",
+  "Mobility",
+  "Sports",
+  "Media",
+  "Beauty",
+  "Real Estate Services",
+  "Other",
+];
+
 const initialForm = {
   problem: "",
   solution: "",
-  location: "Nepal, semi-urban",
-  available_budget: "10000",
-  required_investment: "80000",
-  skills: "Social media, basic logistics, local networking",
-  target_customers: "Households, restaurants, hostels",
-  category: "Agriculture / Food",
+  location: "",
+  available_budget: "",
+  required_investment: "",
+  skills: "",
+  target_customers: "",
+  category: "Education",
   stage: "Idea",
 };
+
+function normalizeBudget(value, fallback) {
+  const numeric = Number(value);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : fallback;
+}
+
+function getApiError(err, fallback) {
+  const detail =
+    err?.response?.data?.detail ||
+    err?.response?.data?.error ||
+    err?.message ||
+    fallback;
+
+  if (
+    detail.includes("429") ||
+    detail.includes("RESOURCE_EXHAUSTED") ||
+    detail.toLowerCase().includes("quota")
+  ) {
+    return "Gemini quota exhausted. Wait for quota reset, use another Gemini API key, or enable billing.";
+  }
+
+  return detail;
+}
 
 function AnalyzerPage() {
   const navigate = useNavigate();
@@ -67,20 +113,13 @@ function AnalyzerPage() {
       return "Solution must be at least 20 characters.";
     }
 
-    if (!form.location.trim()) {
-      return "Location is required.";
-    }
+    if (!form.location.trim()) return "Location is required.";
+    if (!form.category.trim()) return "Category is required.";
+    if (!form.skills.trim()) return "Founder skills are required.";
+    if (!form.target_customers.trim()) return "Target customers are required.";
 
-    if (!form.skills.trim()) {
-      return "Founder skills are required.";
-    }
-
-    if (!form.target_customers.trim()) {
-      return "Target customers are required.";
-    }
-
-    if (Number(form.available_budget) < 0) {
-      return "Available budget cannot be negative.";
+    if (Number(form.available_budget) <= 0) {
+      return "Available budget must be greater than 0.";
     }
 
     if (Number(form.required_investment) <= 0) {
@@ -92,6 +131,56 @@ function AnalyzerPage() {
     }
 
     return "";
+  };
+
+  const fillDemoScenario = async () => {
+    if (demoLoading || analyzing) return;
+
+    setDemoLoading(true);
+    setError("");
+
+    try {
+      const data = await getDemoScenario();
+
+      const availableBudget = normalizeBudget(data.available_budget, 25000);
+
+      const rawRequiredInvestment = normalizeBudget(
+        data.required_investment,
+        Math.max(availableBudget * 5, 100000),
+      );
+
+      const requiredInvestment =
+        rawRequiredInvestment <= availableBudget
+          ? Math.max(availableBudget * 5, availableBudget + 50000)
+          : rawRequiredInvestment;
+
+      setForm({
+        problem: data.problem || "",
+        solution: data.solution || "",
+        location: data.location || "Kathmandu, Nepal",
+        category: categories.includes(data.category)
+          ? data.category
+          : data.category || "Education",
+        available_budget: String(availableBudget),
+        required_investment: String(requiredInvestment),
+        skills:
+          data.skills ||
+          "Sales, marketing, local networking, customer research",
+        target_customers: Array.isArray(data.target_customers)
+          ? data.target_customers.join(", ")
+          : data.target_customers || "Local customers, SMEs, households",
+        stage: data.stage || "Idea",
+      });
+    } catch (err) {
+      console.error(err);
+      setError(
+        getApiError(err, "Failed to generate random Gemini demo scenario."),
+      );
+    } finally {
+      setTimeout(() => {
+        setDemoLoading(false);
+      }, 1200);
+    }
   };
 
   const handleSubmit = async (event) => {
@@ -116,56 +205,24 @@ function AnalyzerPage() {
 
     try {
       const result = await analyzeConcept(payload);
+
       sessionStorage.setItem("nexora_analysis_result", JSON.stringify(result));
+      window.scrollTo(0, 0);
       navigate("/entrepreneur/analyzer/result");
     } catch (err) {
       console.error(err);
-      setError(
-        "Failed to analyze concept. Check backend, auth token, and Gemini API.",
-      );
+      setError(getApiError(err, "Failed to analyze concept."));
     } finally {
       setAnalyzing(false);
-    }
-  };
-
-  const fillDemoScenario = async () => {
-    setDemoLoading(true);
-    setError("");
-
-    try {
-      const data = await getDemoScenario();
-
-      setForm((current) => ({
-        ...current,
-        problem: data.problem || "",
-        solution: data.solution || "",
-        location: data.location || "Nepal, semi-urban",
-        category: data.category || "Agriculture / Food",
-        available_budget: String(data.available_budget || 10000),
-        required_investment: String(data.required_investment || 80000),
-        skills:
-          data.skills ||
-          "Social media, basic logistics, sales, local networking",
-        target_customers: Array.isArray(data.target_customers)
-          ? data.target_customers.join(", ")
-          : data.target_customers ||
-            "Households, small businesses, local buyers",
-        stage: data.stage || "Idea",
-      }));
-    } catch (err) {
-      console.error(err);
-      setError("Failed to generate Gemini demo scenario.");
-    } finally {
-      setDemoLoading(false);
     }
   };
 
   return (
     <AppLayout
       title="Business Concept Analyzer"
-      description="Convert a raw business idea into an investor-readable startup report."
+      description="Generate random demo ideas or analyze any founder-submitted idea."
     >
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
+      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
 
         <div className="relative z-10 grid gap-6 lg:grid-cols-[1fr_0.42fr] lg:items-center">
@@ -176,12 +233,13 @@ function AnalyzerPage() {
             </div>
 
             <h2 className="mt-5 max-w-3xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Turn rough ideas into structured startup evidence.
+              Analyze any idea, any category, any location.
             </h2>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-white/55">
-              Nexora evaluates problem clarity, budget feasibility, operational
-              risk, market strength, SDG impact, and investment readiness.
+              Every demo click generates a fresh Gemini startup scenario. Every
+              analyze click creates a new investor-ready report from the current
+              fields.
             </p>
           </div>
 
@@ -222,8 +280,7 @@ function AnalyzerPage() {
                 Founder Input
               </h2>
               <p className="mt-1 text-sm leading-6 text-slate-600">
-                Add enough detail so Nexora can prepare a useful investor
-                report.
+                Fill manually or generate a random Gemini scenario.
               </p>
             </div>
           </div>
@@ -239,7 +296,7 @@ function AnalyzerPage() {
               label="Problem"
               value={form.problem}
               onChange={(event) => updateField("problem", event.target.value)}
-              placeholder="Example: Small farmers in my area waste vegetables because they cannot sell them quickly."
+              placeholder="Example: Students in rural areas cannot access affordable exam preparation."
               required
             />
 
@@ -247,7 +304,7 @@ function AnalyzerPage() {
               label="Solution"
               value={form.solution}
               onChange={(event) => updateField("solution", event.target.value)}
-              placeholder="Example: Build a local vegetable rescue and delivery network."
+              placeholder="Example: A low-cost hybrid learning network with local mentors and digital resources."
               required
             />
 
@@ -258,6 +315,7 @@ function AnalyzerPage() {
                 onChange={(event) =>
                   updateField("location", event.target.value)
                 }
+                placeholder="Example: Kathmandu, Nepal"
                 required
               />
 
@@ -268,16 +326,11 @@ function AnalyzerPage() {
                   updateField("category", event.target.value)
                 }
               >
-                <option>Agriculture / Food</option>
-                <option>Education</option>
-                <option>Health</option>
-                <option>Retail</option>
-                <option>Logistics</option>
-                <option>Technology</option>
-                <option>Green Business</option>
-                <option>Tourism</option>
-                <option>Finance</option>
-                <option>Other</option>
+                {categories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
               </Select>
             </div>
 
@@ -285,11 +338,12 @@ function AnalyzerPage() {
               <Input
                 label="Available Budget"
                 type="number"
-                min="0"
+                min="1"
                 value={form.available_budget}
                 onChange={(event) =>
                   updateField("available_budget", event.target.value)
                 }
+                placeholder="Example: 25000"
                 required
               />
 
@@ -301,6 +355,7 @@ function AnalyzerPage() {
                 onChange={(event) =>
                   updateField("required_investment", event.target.value)
                 }
+                placeholder="Example: 150000"
                 required
               />
             </div>
@@ -309,7 +364,7 @@ function AnalyzerPage() {
               label="Founder Skills"
               value={form.skills}
               onChange={(event) => updateField("skills", event.target.value)}
-              placeholder="Example: Social media, logistics, sales, networking"
+              placeholder="Example: Sales, marketing, teaching, coding, finance"
               required
             />
 
@@ -319,7 +374,7 @@ function AnalyzerPage() {
               onChange={(event) =>
                 updateField("target_customers", event.target.value)
               }
-              placeholder="Households, restaurants, hostels"
+              placeholder="Example: Students, SMEs, households, clinics"
               required
             />
 
@@ -328,29 +383,50 @@ function AnalyzerPage() {
               value={form.stage}
               onChange={(event) => updateField("stage", event.target.value)}
             >
-              <option>Idea</option>
-              <option>Prototype</option>
-              <option>Early Revenue</option>
-              <option>Growth</option>
+              <option value="Idea">Idea</option>
+              <option value="Prototype">Prototype</option>
+              <option value="Early Revenue">Early Revenue</option>
+              <option value="Growth">Growth</option>
             </Select>
 
-            <Button
-              type="submit"
-              disabled={analyzing || demoLoading}
-              className="w-full bg-[#07120D] hover:bg-black sm:w-fit"
-            >
-              {analyzing ? (
-                <>
-                  <Loader2 size={17} className="animate-spin" />
-                  Analyzing...
-                </>
-              ) : (
-                <>
-                  Analyze Concept
-                  <ArrowRight size={17} />
-                </>
-              )}
-            </Button>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <Button
+                type="submit"
+                disabled={analyzing || demoLoading}
+                className="w-full bg-[#07120D] hover:bg-black sm:w-fit"
+              >
+                {analyzing ? (
+                  <>
+                    <Loader2 size={17} className="animate-spin" />
+                    Analyzing...
+                  </>
+                ) : (
+                  <>
+                    Analyze Concept
+                    <ArrowRight size={17} />
+                  </>
+                )}
+              </Button>
+
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={demoLoading || analyzing}
+                onClick={fillDemoScenario}
+              >
+                {demoLoading ? (
+                  <>
+                    <Loader2 size={17} className="animate-spin" />
+                    Generating...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={17} />
+                    Random Demo
+                  </>
+                )}
+              </Button>
+            </div>
           </div>
         </form>
 
@@ -358,25 +434,25 @@ function AnalyzerPage() {
           {analyzing ? (
             <LoadingPipeline activeStep={activeStep} />
           ) : (
-            <div className="relative overflow-hidden rounded-[30px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10">
+            <div className="relative overflow-hidden rounded-[30px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 soft-shadow">
               <div className="absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[#A7F36F]/15 blur-[60px]" />
 
               <div className="relative z-10">
                 <Sparkles size={24} className="text-[#A7F36F]" />
 
                 <h2 className="mt-5 font-display text-2xl font-semibold">
-                  Gemini demo scenario
+                  Random Gemini demo
                 </h2>
 
                 <p className="mt-3 text-sm leading-7 text-white/55">
-                  Generate a fresh entrepreneurship scenario from Gemini instead
-                  of using one hardcoded farmer example.
+                  Click to generate a new random startup from any category and
+                  any location.
                 </p>
 
                 <button
                   type="button"
                   onClick={fillDemoScenario}
-                  disabled={demoLoading}
+                  disabled={demoLoading || analyzing}
                   className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#A7F36F] px-5 py-2.5 text-sm font-semibold text-black transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
                 >
                   {demoLoading ? (
@@ -387,7 +463,7 @@ function AnalyzerPage() {
                   ) : (
                     <>
                       <Sparkles size={16} />
-                      Fill demo scenario
+                      Fill random demo
                     </>
                   )}
                 </button>

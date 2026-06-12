@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from django.conf import settings
+from django.shortcuts import get_object_or_404
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token
 from rest_framework import status
@@ -16,6 +17,10 @@ from .serializers import (
     UserSerializer,
     build_auth_response,
 )
+from entrepreneurs.models import EntrepreneurProfile
+from entrepreneurs.serializers import EntrepreneurProfileSerializer
+from investors.models import InvestorProfile
+from investors.serializers import InvestorProfileSerializer
 
 
 class RegisterView(APIView):
@@ -92,6 +97,22 @@ class MeView(APIView):
 
     def get(self, request):
         return Response(UserSerializer(request.user).data)
+
+
+class PublicUserProfileView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, user_id):
+        user = get_object_or_404(User, id=user_id)
+
+        if user.role == User.Role.ENTREPRENEUR:
+            profile, _ = EntrepreneurProfile.objects.get_or_create(user=user)
+            serializer = EntrepreneurProfileSerializer(profile)
+        else:
+            profile, _ = InvestorProfile.objects.get_or_create(user=user)
+            serializer = InvestorProfileSerializer(profile)
+
+        return Response({"role": user.role, "profile": serializer.data})
 
 
 class LogoutView(APIView):

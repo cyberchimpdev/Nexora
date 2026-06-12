@@ -6,7 +6,7 @@ import ScrollProgress from "./components/common/ScrollProgress";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 import RoleRoute from "./components/common/RoleRoute";
 
-import Landing from "./pages/Landing";
+import HomePage from "./pages/HomePage";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
@@ -40,7 +40,7 @@ function AnimatedRoutes() {
         transition={{ duration: 0.28, ease: "easeOut" }}
       >
         <Routes location={location}>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
 
@@ -165,6 +165,14 @@ function AnimatedRoutes() {
 
           <Route
             path="/profile"
+            element={
+              <ProtectedRoute>
+                <ProfilePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile/:userId"
             element={
               <ProtectedRoute>
                 <ProfilePage />

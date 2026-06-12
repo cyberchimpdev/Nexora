@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import useAuth from "../../hooks/useAuth";
 
 const entrepreneurLinks = [
@@ -21,19 +22,19 @@ const entrepreneurLinks = [
     href: "/entrepreneur/dashboard",
     icon: LayoutDashboard,
   },
+  { label: "Messages", href: "/messages", icon: MessageCircle },
   { label: "Analyzer", href: "/entrepreneur/analyzer", icon: Lightbulb },
   { label: "My Concepts", href: "/entrepreneur/concepts", icon: BarChart3 },
-  { label: "Messages", href: "/messages", icon: MessageCircle },
   { label: "Profile", href: "/profile", icon: User },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
 
 const investorLinks = [
   { label: "Dashboard", href: "/investor/dashboard", icon: LayoutDashboard },
+  { label: "Messages", href: "/messages", icon: MessageCircle },
   { label: "Preferences", href: "/investor/preferences", icon: WalletCards },
   { label: "Marketplace", href: "/investor/marketplace", icon: Compass },
   { label: "Watchlist", href: "/investor/watchlist", icon: BarChart3 },
-  { label: "Messages", href: "/messages", icon: MessageCircle },
   { label: "Profile", href: "/profile", icon: User },
   { label: "Settings", href: "/settings", icon: Settings },
 ];
@@ -50,52 +51,58 @@ function SidebarContent({ onNavigate }) {
   };
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="border-b border-slate-200 px-6 py-5">
-        <div className="font-display text-2xl font-semibold tracking-tight">
+    <div className="flex h-full flex-col bg-white">
+      <div className="border-b border-slate-200 px-6 py-6">
+        <div className="font-display text-2xl font-bold tracking-tight text-slate-900">
           Nexora
         </div>
-        <p className="mt-1 text-xs font-medium uppercase tracking-[0.22em] text-slate-500">
+        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-600">
           {user?.role || "workspace"}
         </p>
       </div>
 
-      <nav className="scrollbar-clean flex-1 space-y-1 overflow-y-auto px-3 py-5">
-        {links.map((link) => {
-          const Icon = link.icon;
+      <nav className="scrollbar-clean flex-1 overflow-y-auto px-3 py-4">
+        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+          Main
+        </p>
 
-          return (
-            <NavLink
-              key={link.href}
-              to={link.href}
-              onClick={onNavigate}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${
-                  isActive
-                    ? "bg-emerald-50 text-emerald-700 shadow-sm"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
-                }`
-              }
-            >
-              <Icon size={18} />
-              {link.label}
-            </NavLink>
-          );
-        })}
+        <div className="space-y-1">
+          {links.map((link) => {
+            const Icon = link.icon;
+
+            return (
+              <NavLink
+                key={link.href}
+                to={link.href}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+                    isActive
+                      ? "bg-[#07120D] text-white shadow-sm"
+                      : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                  }`
+                }
+              >
+                <Icon size={18} />
+                {link.label}
+              </NavLink>
+            );
+          })}
+        </div>
       </nav>
 
       <div className="border-t border-slate-200 p-4">
-        <div className="mb-4 rounded-2xl bg-slate-100 p-3">
-          <p className="truncate text-sm font-medium text-slate-950">
+        <div className="mb-3 rounded-2xl bg-slate-50 p-4">
+          <p className="truncate text-sm font-bold text-slate-900">
             {user?.full_name || "Nexora User"}
           </p>
-          <p className="truncate text-xs text-slate-500">{user?.email}</p>
+          <p className="truncate text-xs text-slate-600">{user?.email}</p>
         </div>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-rose-600 transition hover:bg-rose-50"
+          className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
         >
           <LogOut size={18} />
           Logout
@@ -110,40 +117,57 @@ function Sidebar() {
 
   return (
     <>
-      <button
+      <motion.button
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.96 }}
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-50 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-950 text-white shadow-xl lg:hidden"
+        className="fixed bottom-5 right-5 z-50 flex h-13 w-13 items-center justify-center rounded-3xl bg-slate-950 text-white shadow-2xl shadow-slate-950/25 ring-1 ring-white/10 lg:hidden"
       >
-        <Menu size={22} />
-      </button>
+        <Menu size={24} />
+      </motion.button>
 
-      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 border-r border-slate-200 bg-white lg:block">
+      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 border-r border-slate-200 bg-white shadow-sm lg:block">
         <SidebarContent />
       </aside>
 
-      {open ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            type="button"
-            aria-label="Close sidebar"
-            onClick={() => setOpen(false)}
-            className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
-          />
-
-          <aside className="absolute left-0 top-0 h-full w-[82vw] max-w-80 border-r border-slate-200 bg-white shadow-2xl">
-            <button
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 lg:hidden"
+          >
+            <motion.button
               type="button"
+              aria-label="Close sidebar"
               onClick={() => setOpen(false)}
-              className="absolute right-4 top-4 z-10 rounded-xl border border-slate-200 bg-white p-2 text-slate-600"
-            >
-              <X size={18} />
-            </button>
+              className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
+            />
 
-            <SidebarContent onNavigate={() => setOpen(false)} />
-          </aside>
-        </div>
-      ) : null}
+            <motion.aside
+              initial={{ x: -300 }}
+              animate={{ x: 0 }}
+              exit={{ x: -300 }}
+              transition={{ type: "spring", stiffness: 300, damping: 30 }}
+              className="absolute left-0 top-0 h-full w-[82vw] max-w-80 border-r border-slate-200 bg-white shadow-2xl"
+            >
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+                type="button"
+                onClick={() => setOpen(false)}
+                className="absolute right-4 top-4 z-10 rounded-xl border-2 border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100"
+              >
+                <X size={20} />
+              </motion.button>
+
+              <SidebarContent onNavigate={() => setOpen(false)} />
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

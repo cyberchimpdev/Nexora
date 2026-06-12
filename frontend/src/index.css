@@ -12,7 +12,8 @@
   --color-danger: #f43f5e;
   --color-success: #10b981;
   --color-surface: #f8fafc;
-  --color-panel: #f1f5f9;
+  --color-panel: #ffffff;
+  --color-panel-soft: #f1f5f9;
   --color-textPrimary: #0f172a;
   --color-textSecondary: #64748b;
   --color-borderSoft: #e2e8f0;
@@ -35,48 +36,44 @@ body {
 }
 
 @utility page-shell {
-  @apply min-h-screen bg-slate-50;
+  @apply min-h-screen bg-slate-50 text-slate-950;
 }
 
 @utility card {
-  @apply rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-900/5;
+  @apply rounded-[2rem] border border-slate-200 bg-white shadow-[0_18px_50px_-34px_rgba(15,23,42,0.22)] transition duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-[0_24px_60px_-36px_rgba(15,23,42,0.16)];
 }
 
 @utility soft-card {
-  @apply rounded-2xl border border-slate-200 bg-white shadow-sm;
+  @apply rounded-[2rem] border border-slate-200 bg-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md;
+}
+
+@utility section-card {
+  @apply rounded-[2.5rem] border border-slate-200 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md;
 }
 
 @utility input-base {
-  @apply h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10;
+  @apply h-12 w-full rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none shadow-sm transition duration-200 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10;
 }
 
 @utility textarea-base {
-  @apply min-h-28 w-full resize-y rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-950 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10;
+  @apply min-h-[7rem] w-full resize-y rounded-2xl border border-slate-200 bg-white px-4 py-4 text-sm text-slate-900 outline-none shadow-sm transition duration-200 placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10;
 }
 
 @utility gradient-bg {
   background:
-    radial-gradient(
-      circle at 12% 10%,
-      rgba(5, 150, 105, 0.16),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at 85% 12%,
-      rgba(79, 70, 229, 0.14),
-      transparent 26%
-    ),
-    radial-gradient(
-      circle at 50% 100%,
-      rgba(245, 158, 11, 0.12),
-      transparent 30%
-    ),
+    radial-gradient(circle at 12% 10%, rgba(5, 150, 105, 0.16), transparent 28%),
+    radial-gradient(circle at 85% 12%, rgba(79, 70, 229, 0.14), transparent 26%),
+    radial-gradient(circle at 50% 100%, rgba(245, 158, 11, 0.12), transparent 30%),
     #f8fafc;
 }
 
 @utility glass {
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(18px);
+}
+
+@utility hover-lift {
+  @apply transition-all duration-200 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-300/40;
 }
 
 @utility scrollbar-clean {
@@ -90,10 +87,6 @@ body {
   &::-webkit-scrollbar-track {
     @apply bg-transparent;
   }
-}
-
-section {
-  scroll-margin-top: 88px;
 }
 
 section {

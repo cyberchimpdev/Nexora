@@ -126,7 +126,7 @@ function StartupDetailPage() {
         </div>
       ) : null}
 
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
+      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
 
         <div className="relative z-10 grid gap-8 xl:grid-cols-[1fr_0.42fr] xl:items-center">
@@ -170,7 +170,7 @@ function StartupDetailPage() {
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur">
+          <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur soft-shadow">
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/35">
               Founder
             </p>
@@ -197,7 +197,7 @@ function StartupDetailPage() {
       </section>
 
       <section className="mt-6 grid gap-6 xl:grid-cols-[1fr_0.8fr]">
-        <div className="card p-6">
+        <div className="card p-6 soft-shadow">
           <div className="mb-5 flex items-center gap-3">
             <div className="rounded-2xl bg-[#07120D] p-3 text-[#A7F36F]">
               <Sparkles size={22} />
@@ -233,7 +233,7 @@ function StartupDetailPage() {
           </div>
         </div>
 
-        <div className="card p-6">
+        <div className="card p-6 soft-shadow">
           <div className="mb-5 flex items-center gap-3">
             <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
               <CircleDollarSign size={22} />

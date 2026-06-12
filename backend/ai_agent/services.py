@@ -21,12 +21,12 @@ def _extract_json(text: str) -> dict[str, Any]:
     end = cleaned.rfind("}")
 
     if start == -1 or end == -1:
-        raise GeminiServiceError("Gemini response did not contain valid JSON.")
+        raise GeminiServiceError(f"No JSON found in Gemini response: {cleaned[:500]}")
 
     try:
         parsed = json.loads(cleaned[start : end + 1])
     except json.JSONDecodeError as exc:
-        raise GeminiServiceError("Failed to parse Gemini JSON output.") from exc
+        raise GeminiServiceError(f"Invalid Gemini JSON: {exc}") from exc
 
     if not isinstance(parsed, dict):
         raise GeminiServiceError("Gemini output must be a JSON object.")
@@ -42,21 +42,27 @@ def generate_json(prompt: str, *, realtime_research: bool = False) -> dict[str, 
 
     client = genai.Client(api_key=api_key)
 
-    tools = None
-    if realtime_research:
-        tools = [types.Tool(google_search=types.GoogleSearch())]
+    tools = [types.Tool(google_search=types.GoogleSearch())] if realtime_research else None
 
     try:
         response = client.models.generate_content(
-            model=getattr(settings, "GEMINI_MODEL", "gemini-2.5-flash"),
+            model=getattr(settings, "GEMINI_MODEL", "gemini-2.5-flash-lite"),
             contents=prompt,
             config=types.GenerateContentConfig(
-                temperature=0.85,
+                temperature=1.0,
+                top_p=0.95,
                 tools=tools,
             ),
         )
     except Exception as exc:
-        raise GeminiServiceError("Gemini request failed.") from exc
+        message = str(exc)
+
+        if "429" in message or "RESOURCE_EXHAUSTED" in message:
+            raise GeminiServiceError(
+                "Gemini quota exhausted. Wait for quota reset, use another API key, or enable billing."
+            ) from exc
+
+        raise GeminiServiceError(f"Gemini request failed: {exc}") from exc
 
     text = getattr(response, "text", "")
 

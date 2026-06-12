@@ -196,7 +196,7 @@ function AnalysisResultPage() {
         </div>
       ) : null}
 
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
+      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
 
         <div className="relative z-10 grid gap-8 xl:grid-cols-[1fr_0.42fr] xl:items-center">
@@ -516,7 +516,7 @@ function AnalysisResultPage() {
         </div>
       </section>
 
-      <section className="mt-6 rounded-[30px] border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mt-6 rounded-[30px] border border-slate-200 bg-white p-6 shadow-sm soft-shadow">
         <div className="mb-4 flex items-center gap-3">
           <div className="rounded-2xl bg-slate-950 p-3 text-[#A7F36F]">
             <MessageIcon />

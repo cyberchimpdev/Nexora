@@ -15,6 +15,11 @@ export async function getInvestorProfile() {
   return data;
 }
 
+export async function getPublicProfile(userId) {
+  const { data } = await api.get(`/accounts/users/${userId}/profile/`);
+  return data;
+}
+
 export async function updateInvestorProfile(payload) {
   const { data } = await api.patch("/investors/profile/", payload);
   return data;
