@@ -37,7 +37,7 @@ function AnimatedCounter({ end, suffix = "", prefix = "", duration = 1.8 }) {
   return (
     <span ref={ref}>
       {prefix}
-      {value}
+      {value.toLocaleString()}
       {suffix}
     </span>
   );

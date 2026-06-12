@@ -1,5 +1,5 @@
 import { GoogleLogin } from "@react-oauth/google";
-import { ArrowRight, Flame, ShieldCheck } from "lucide-react";
+import { ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -10,20 +10,12 @@ import useAuth from "../hooks/useAuth";
 
 function redirectByRole(user, navigate) {
   navigate(
-    user.role === "investor" ? "/investor/dashboard" : "/entrepreneur/dashboard",
+    user.role === "investor"
+      ? "/investor/dashboard"
+      : "/entrepreneur/dashboard",
     { replace: true },
   );
 }
-
-const leftVariants = {
-  hidden: { opacity: 0, x: -40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.55 } },
-};
-
-const rightVariants = {
-  hidden: { opacity: 0, x: 40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.55, delay: 0.12 } },
-};
 
 function Login() {
   const navigate = useNavigate();
@@ -58,104 +50,60 @@ function Login() {
   };
 
   return (
-    <main className="grid min-h-screen bg-slate-50 lg:grid-cols-[0.96fr_1.04fr]">
-      <motion.section
-        variants={leftVariants}
-        initial="hidden"
-        animate="visible"
-        className="hidden overflow-hidden bg-[#07120D] p-12 text-white lg:flex lg:flex-col lg:justify-between"
-      >
-        <div className="absolute -left-40 -top-40 h-96 w-96 rounded-full bg-[#A7F36F]/15 blur-3xl" />
-        <div className="absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl" />
+    <main className="relative min-h-screen overflow-hidden bg-(--surface) text-(--text-primary)">
+      <div className="pointer-events-none fixed inset-0 z-0">
+        <div className="absolute left-1/2 top-88 h-184 w-184 -translate-x-1/2 rounded-full bg-[#A7F36F]/20 blur-[170px]" />
+        <div className="absolute right-64 bottom-72 h-[38rem] w-[38rem] rounded-full bg-emerald-500/10 blur-[160px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:76px_76px] opacity-20" />
+      </div>
 
-        <Link to="/" className="relative z-10 flex items-center gap-3">
-          <motion.div
-            whileHover={{ rotate: 10, scale: 1.06 }}
-            className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#A7F36F] text-black"
-          >
-            <Flame size={24} />
-          </motion.div>
-          <div>
-            <p className="font-display text-2xl font-bold">Nexora</p>
-            <p className="-mt-1 text-[10px] font-bold uppercase tracking-[0.22em] text-white/40">
-              Team BugZero
-            </p>
-          </div>
-        </Link>
-
-        <div className="relative z-10 max-w-xl">
-          <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#A7F36F]/20 bg-[#A7F36F]/10 px-4 py-2 text-sm font-semibold text-[#D6FFB8]">
-            <ShieldCheck size={17} />
-            Secure startup workspace
-          </div>
-
-          <h1 className="font-display text-5xl font-bold tracking-tight sm:text-6xl">
-            Continue your founder-investor deal flow.
-          </h1>
-
-          <p className="mt-5 max-w-lg text-sm leading-7 text-white/60">
-            Access startup concepts, investor matches, marketplace activity,
-            watchlists, and focused deal conversations in one place.
-          </p>
-
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
-            {[
-              "Faster review cycles",
-              "Clear investor signals",
-              "Focused conversations",
-              "Simple workspace navigation",
-            ].map((item) => (
-              <div
-                key={item}
-                className="rounded-2xl border border-white/10 bg-white/6 px-4 py-3 text-sm text-white/70"
-              >
-                {item}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="relative z-10 rounded-[28px] border border-white/10 bg-white/6 p-6 backdrop-blur-lg">
-          <p className="text-sm font-bold text-emerald-300">Demo Flow</p>
-          <p className="mt-3 text-sm leading-7 text-white/60">
-            Founder publishes FarmFresh Rescue → investor reviews match → deal
-            chat starts with a use-of-funds question.
-          </p>
-        </div>
-      </motion.section>
-
-      <motion.section
-        variants={rightVariants}
-        initial="hidden"
-        animate="visible"
-        className="flex items-center justify-center px-4 py-10 sm:px-6 lg:px-12"
-      >
+      <section className="relative z-10 grid min-h-screen place-items-center px-4 py-10">
         <div className="w-full max-w-md">
-          <Link to="/" className="mb-8 flex items-center gap-3 lg:hidden">
-            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#07120D] text-[#A7F36F]">
-              <Flame size={22} />
+          <motion.div
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+            className="mb-8 text-center"
+          >
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center gap-3"
+            >
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-[#A7F36F] text-black">
+                <Sparkles size={20} />
+              </span>
+              <span className="font-display text-3xl font-black tracking-tighter">
+                Nexora
+              </span>
+            </Link>
+
+            <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-(--border-soft) bg-(--panel)px-4 py-2 text-sm font-bold text-(--text-secondary)">
+              <ShieldCheck size={15} className="text-emerald-500" />
+              Secure workspace access
             </div>
-            <p className="font-display text-2xl font-bold">Nexora</p>
-          </Link>
+          </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.2 }}
-            className="card p-8"
+            initial={{ opacity: 0, y: 30, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
+            className="rounded-[2.25rem] border border-(--border-soft) bg-(--panel)/85 p-6 shadow-(--shadow-soft) backdrop-blur-2xl sm:p-8"
           >
-            <h2 className="font-display text-3xl font-bold tracking-tight text-slate-900">
-              Welcome back
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Login to continue to your Nexora workspace.
-            </p>
+            <div className="text-center">
+              <h1 className="font-display text-4xl font-black tracking-[-0.06em] text-(--text-primary)">
+                Welcome back
+              </h1>
+              <p className="mt-3 text-sm leading-6 text-(--text-secondary)">
+                Sign in to continue validating ideas, managing reports, and
+                exploring investor conversations.
+              </p>
+            </div>
 
-            {error ? (
-              <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+            {error && (
+              <div className="mt-6 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-500">
                 {error}
               </div>
-            ) : null}
+            )}
 
             <form onSubmit={handleSubmit} className="mt-7 space-y-4">
               <Input
@@ -171,7 +119,9 @@ function Login() {
                 label="Password"
                 type="password"
                 value={form.password}
-                onChange={(event) => updateField("password", event.target.value)}
+                onChange={(event) =>
+                  updateField("password", event.target.value)
+                }
                 placeholder="Enter your password"
                 required
               />
@@ -188,33 +138,37 @@ function Login() {
             </form>
 
             <div className="my-7 flex items-center gap-3">
-              <div className="h-px flex-1 bg-slate-300" />
-              <span className="text-xs font-semibold text-slate-500">OR</span>
-              <div className="h-px flex-1 bg-slate-300" />
+              <div className="h-px flex-1 bg-(--border-soft)" />
+              <span className="text-xs font-black text-(--text-secondary)">
+                OR
+              </span>
+              <div className="h-px flex-1 bg-(--border-soft)" />
             </div>
 
             <div className="flex justify-center">
               <GoogleLogin
                 onSuccess={handleGoogleSuccess}
-                onError={() => setError("Google login was cancelled or failed.")}
+                onError={() =>
+                  setError("Google login was cancelled or failed.")
+                }
                 theme="outline"
                 size="large"
                 width="100%"
               />
             </div>
 
-            <p className="mt-7 text-center text-sm text-slate-600">
+            <p className="mt-7 text-center text-sm text-(--text-secondary)">
               New to Nexora?{" "}
               <Link
                 to="/register"
-                className="font-bold text-emerald-600 transition hover:text-emerald-700 hover:underline"
+                className="font-black text-emerald-500 transition hover:text-[#A7F36F] hover:underline"
               >
                 Create account
               </Link>
             </p>
           </motion.div>
         </div>
-      </motion.section>
+      </section>
     </main>
   );
 }

@@ -97,10 +97,7 @@ function AnalyzerPage() {
   }, [analyzing]);
 
   const updateField = (field, value) => {
-    setForm((current) => ({
-      ...current,
-      [field]: value,
-    }));
+    setForm((current) => ({ ...current, [field]: value }));
     setError("");
   };
 
@@ -172,14 +169,11 @@ function AnalyzerPage() {
         stage: data.stage || "Idea",
       });
     } catch (err) {
-      console.error(err);
       setError(
         getApiError(err, "Failed to generate random Gemini demo scenario."),
       );
     } finally {
-      setTimeout(() => {
-        setDemoLoading(false);
-      }, 1200);
+      setTimeout(() => setDemoLoading(false), 700);
     }
   };
 
@@ -210,7 +204,6 @@ function AnalyzerPage() {
       window.scrollTo(0, 0);
       navigate("/entrepreneur/analyzer/result");
     } catch (err) {
-      console.error(err);
       setError(getApiError(err, "Failed to analyze concept."));
     } finally {
       setAnalyzing(false);
@@ -220,102 +213,105 @@ function AnalyzerPage() {
   return (
     <AppLayout
       title="Business Concept Analyzer"
-      description="Generate random demo ideas or analyze any founder-submitted idea."
+      description="Validate a startup idea and generate an investor-ready report."
     >
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
-
-        <div className="relative z-10 grid gap-6 lg:grid-cols-[1fr_0.42fr] lg:items-center">
+      <section className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-5 shadow-sm sm:p-6">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#A7F36F]/20 bg-[#A7F36F]/10 px-4 py-2 text-sm font-semibold text-[#D6FFB8]">
-              <Sparkles size={16} />
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--panel-soft)] px-4 py-2 text-xs font-black text-[var(--text-secondary)]">
+              <Sparkles size={14} className="text-emerald-500" />
               Founder Intelligence Engine
             </div>
 
-            <h2 className="mt-5 max-w-3xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Analyze any idea, any category, any location.
-            </h2>
+            <h1 className="mt-4 font-display text-3xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)] sm:text-4xl">
+              Analyze startup concept
+            </h1>
 
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/55">
-              Every demo click generates a fresh Gemini startup scenario. Every
-              analyze click creates a new investor-ready report from the current
-              fields.
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--text-secondary)]">
+              Fill the form, generate a demo, or analyze your own idea for
+              feasibility, funding, risk, and investor readiness.
             </p>
           </div>
 
-          <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/35">
-              Output
-            </p>
-
-            <div className="mt-5 grid gap-3">
-              {[
-                "Investor summary",
-                "Budget breakdown",
-                "Risk mitigation",
-                "7-day action plan",
-              ].map((item) => (
-                <div
-                  key={item}
-                  className="flex items-center gap-2 text-sm text-white/70"
-                >
-                  <CheckCircle2 size={16} className="text-[#A7F36F]" />
-                  {item}
-                </div>
-              ))}
-            </div>
-          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={demoLoading || analyzing}
+            onClick={fillDemoScenario}
+            className="w-full sm:w-fit"
+          >
+            {demoLoading ? (
+              <>
+                <Loader2 size={17} className="animate-spin" />
+                Generating...
+              </>
+            ) : (
+              <>
+                <Sparkles size={17} />
+                Fill Demo
+              </>
+            )}
+          </Button>
         </div>
       </section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_0.72fr]">
-        <form onSubmit={handleSubmit} className="soft-card p-6 sm:p-7">
-          <div className="mb-6 flex items-start gap-4 rounded-[26px] bg-[#F0FFE3] p-4">
-            <div className="rounded-2xl bg-[#07120D] p-3 text-[#A7F36F]">
-              <Lightbulb size={22} />
+      <div className="mt-6 grid min-h-0 gap-6 xl:grid-cols-[1fr_340px]">
+        <form
+          onSubmit={handleSubmit}
+          className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-5 shadow-sm sm:p-6"
+        >
+          <div className="mb-5 flex items-center gap-3">
+            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
+              <Lightbulb size={21} />
             </div>
 
             <div>
-              <h2 className="font-display text-2xl font-semibold">
+              <h2 className="font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
                 Founder Input
               </h2>
-              <p className="mt-1 text-sm leading-6 text-slate-600">
-                Fill manually or generate a random Gemini scenario.
+              <p className="text-sm text-[var(--text-secondary)]">
+                Keep it clear. The report quality depends on input quality.
               </p>
             </div>
           </div>
 
-          {error ? (
-            <div className="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600">
+          {error && (
+            <div className="mb-5 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-500">
               {error}
             </div>
-          ) : null}
+          )}
 
-          <div className="grid gap-5">
-            <Textarea
-              label="Problem"
-              value={form.problem}
-              onChange={(event) => updateField("problem", event.target.value)}
-              placeholder="Example: Students in rural areas cannot access affordable exam preparation."
-              required
-            />
+          <div className="grid gap-4">
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Textarea
+                label="Problem"
+                value={form.problem}
+                onChange={(event) => updateField("problem", event.target.value)}
+                placeholder="What painful problem are you solving?"
+                required
+                className="min-h-[8rem]"
+              />
 
-            <Textarea
-              label="Solution"
-              value={form.solution}
-              onChange={(event) => updateField("solution", event.target.value)}
-              placeholder="Example: A low-cost hybrid learning network with local mentors and digital resources."
-              required
-            />
+              <Textarea
+                label="Solution"
+                value={form.solution}
+                onChange={(event) =>
+                  updateField("solution", event.target.value)
+                }
+                placeholder="How will your startup solve it?"
+                required
+                className="min-h-[8rem]"
+              />
+            </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-3">
               <Input
                 label="Location"
                 value={form.location}
                 onChange={(event) =>
                   updateField("location", event.target.value)
                 }
-                placeholder="Example: Kathmandu, Nepal"
+                placeholder="Kathmandu, Nepal"
                 required
               />
 
@@ -332,9 +328,20 @@ function AnalyzerPage() {
                   </option>
                 ))}
               </Select>
+
+              <Select
+                label="Stage"
+                value={form.stage}
+                onChange={(event) => updateField("stage", event.target.value)}
+              >
+                <option value="Idea">Idea</option>
+                <option value="Prototype">Prototype</option>
+                <option value="Early Revenue">Early Revenue</option>
+                <option value="Growth">Growth</option>
+              </Select>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid gap-4 md:grid-cols-2">
               <Input
                 label="Available Budget"
                 type="number"
@@ -343,7 +350,7 @@ function AnalyzerPage() {
                 onChange={(event) =>
                   updateField("available_budget", event.target.value)
                 }
-                placeholder="Example: 25000"
+                placeholder="25000"
                 required
               />
 
@@ -355,45 +362,37 @@ function AnalyzerPage() {
                 onChange={(event) =>
                   updateField("required_investment", event.target.value)
                 }
-                placeholder="Example: 150000"
+                placeholder="150000"
                 required
               />
             </div>
 
-            <Textarea
-              label="Founder Skills"
-              value={form.skills}
-              onChange={(event) => updateField("skills", event.target.value)}
-              placeholder="Example: Sales, marketing, teaching, coding, finance"
-              required
-            />
+            <div className="grid gap-4 lg:grid-cols-[1fr_0.8fr]">
+              <Textarea
+                label="Founder Skills"
+                value={form.skills}
+                onChange={(event) => updateField("skills", event.target.value)}
+                placeholder="Sales, marketing, coding, finance..."
+                required
+                className="min-h-[6.5rem]"
+              />
 
-            <Input
-              label="Target Customers"
-              value={form.target_customers}
-              onChange={(event) =>
-                updateField("target_customers", event.target.value)
-              }
-              placeholder="Example: Students, SMEs, households, clinics"
-              required
-            />
+              <Input
+                label="Target Customers"
+                value={form.target_customers}
+                onChange={(event) =>
+                  updateField("target_customers", event.target.value)
+                }
+                placeholder="Students, SMEs, households..."
+                required
+              />
+            </div>
 
-            <Select
-              label="Startup Stage"
-              value={form.stage}
-              onChange={(event) => updateField("stage", event.target.value)}
-            >
-              <option value="Idea">Idea</option>
-              <option value="Prototype">Prototype</option>
-              <option value="Early Revenue">Early Revenue</option>
-              <option value="Growth">Growth</option>
-            </Select>
-
-            <div className="flex flex-col gap-3 sm:flex-row">
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row">
               <Button
                 type="submit"
                 disabled={analyzing || demoLoading}
-                className="w-full bg-[#07120D] hover:bg-black sm:w-fit"
+                className="w-full bg-[#A7F36F] text-black hover:bg-white sm:w-fit"
               >
                 {analyzing ? (
                   <>
@@ -413,6 +412,7 @@ function AnalyzerPage() {
                 variant="secondary"
                 disabled={demoLoading || analyzing}
                 onClick={fillDemoScenario}
+                className="w-full sm:w-fit"
               >
                 {demoLoading ? (
                   <>
@@ -430,70 +430,51 @@ function AnalyzerPage() {
           </div>
         </form>
 
-        <aside className="space-y-6">
+        <aside className="xl:sticky xl:top-6 xl:h-[calc(100vh-3rem)] xl:overflow-y-auto xl:pr-1 scrollbar-clean">
           {analyzing ? (
             <LoadingPipeline activeStep={activeStep} />
           ) : (
-            <div className="relative overflow-hidden rounded-[30px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 soft-shadow">
-              <div className="absolute -right-16 -top-16 h-44 w-44 rounded-full bg-[#A7F36F]/15 blur-[60px]" />
+            <div className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-5 shadow-sm">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
+                <Sparkles size={21} />
+              </div>
 
-              <div className="relative z-10">
-                <Sparkles size={24} className="text-[#A7F36F]" />
+              <h2 className="mt-5 font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
+                What Nexora checks
+              </h2>
 
-                <h2 className="mt-5 font-display text-2xl font-semibold">
-                  Random Gemini demo
-                </h2>
+              <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
+                The analyzer generates a structured validation report for your
+                startup concept.
+              </p>
 
-                <p className="mt-3 text-sm leading-7 text-white/55">
-                  Click to generate a new random startup from any category and
-                  any location.
+              <div className="mt-5 space-y-2">
+                {[
+                  ["Problem clarity", Target],
+                  ["Budget feasibility", BarChart3],
+                  ["Revenue potential", TrendingUp],
+                  ["Operational risk", CheckCircle2],
+                  ["Investor readiness", Sparkles],
+                ].map(([item, Icon]) => (
+                  <div
+                    key={item}
+                    className="flex items-center gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--panel-soft)] px-4 py-3 text-sm font-black text-[var(--text-primary)]"
+                  >
+                    <Icon size={17} className="text-emerald-500" />
+                    {item}
+                  </div>
+                ))}
+              </div>
+
+              <div className="mt-5 rounded-[1.5rem] border border-[var(--border-soft)] bg-[#A7F36F]/12 p-4">
+                <p className="text-sm font-bold leading-6 text-[var(--text-secondary)]">
+                  Founder-side reports can include full solution, budget
+                  breakdown, risk mitigation, and action plan. Investor-facing
+                  views only reveal teaser details.
                 </p>
-
-                <button
-                  type="button"
-                  onClick={fillDemoScenario}
-                  disabled={demoLoading || analyzing}
-                  className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#A7F36F] px-5 py-2.5 text-sm font-semibold text-black transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {demoLoading ? (
-                    <>
-                      <Loader2 size={16} className="animate-spin" />
-                      Generating...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles size={16} />
-                      Fill random demo
-                    </>
-                  )}
-                </button>
               </div>
             </div>
           )}
-
-          <div className="soft-card p-6">
-            <h3 className="font-display text-2xl font-semibold">
-              Evaluation Matrix
-            </h3>
-
-            <div className="mt-5 space-y-3">
-              {[
-                ["Problem clarity", Target],
-                ["Budget feasibility", BarChart3],
-                ["Revenue potential", TrendingUp],
-                ["Operational risk", CheckCircle2],
-                ["SDG 8 impact", Sparkles],
-              ].map(([item, Icon]) => (
-                <div
-                  key={item}
-                  className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold text-slate-700"
-                >
-                  <Icon size={17} className="text-emerald-700" />
-                  {item}
-                </div>
-              ))}
-            </div>
-          </div>
         </aside>
       </div>
     </AppLayout>

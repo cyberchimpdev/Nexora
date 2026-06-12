@@ -7,6 +7,7 @@ import {
   Menu,
   MessageCircle,
   Settings,
+  Sparkles,
   User,
   WalletCards,
   X,
@@ -14,6 +15,7 @@ import {
 import { NavLink, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+
 import useAuth from "../../hooks/useAuth";
 
 const entrepreneurLinks = [
@@ -51,22 +53,30 @@ function SidebarContent({ onNavigate }) {
   };
 
   return (
-    <div className="flex h-full flex-col bg-white">
-      <div className="border-b border-slate-200 px-6 py-6">
-        <div className="font-display text-2xl font-bold tracking-tight text-slate-900">
-          Nexora
+    <div className="flex h-full flex-col bg-[var(--panel)] text-[var(--text-primary)]">
+      <div className="border-b border-[var(--border-soft)] px-5 py-5">
+        <div className="flex items-center gap-3">
+          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
+            <Sparkles size={20} />
+          </div>
+
+          <div>
+            <div className="font-display text-2xl font-black tracking-[-0.06em]">
+              Nexora
+            </div>
+            <p className="-mt-0.5 text-[10px] font-black uppercase tracking-[0.22em] text-[var(--text-secondary)]">
+              {user?.role || "workspace"}
+            </p>
+          </div>
         </div>
-        <p className="mt-2 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-600">
-          {user?.role || "workspace"}
-        </p>
       </div>
 
-      <nav className="scrollbar-clean flex-1 overflow-y-auto px-3 py-4">
-        <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400">
+      <nav className="scrollbar-clean min-h-0 flex-1 overflow-y-auto px-3 py-4">
+        <p className="px-3 pb-2 text-[10px] font-black uppercase tracking-[0.22em] text-[var(--text-secondary)]">
           Main
         </p>
 
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           {links.map((link) => {
             const Icon = link.icon;
 
@@ -76,33 +86,35 @@ function SidebarContent({ onNavigate }) {
                 to={link.href}
                 onClick={onNavigate}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition ${
+                  `group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-black transition ${
                     isActive
-                      ? "bg-[#07120D] text-white shadow-sm"
-                      : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                      ? "bg-[#A7F36F] text-black shadow-sm"
+                      : "text-[var(--text-secondary)] hover:bg-[var(--panel-soft)] hover:text-[var(--text-primary)]"
                   }`
                 }
               >
                 <Icon size={18} />
-                {link.label}
+                <span>{link.label}</span>
               </NavLink>
             );
           })}
         </div>
       </nav>
 
-      <div className="border-t border-slate-200 p-4">
-        <div className="mb-3 rounded-2xl bg-slate-50 p-4">
-          <p className="truncate text-sm font-bold text-slate-900">
+      <div className="border-t border-[var(--border-soft)] p-4">
+        <div className="mb-3 rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-4">
+          <p className="truncate text-sm font-black text-[var(--text-primary)]">
             {user?.full_name || "Nexora User"}
           </p>
-          <p className="truncate text-xs text-slate-600">{user?.email}</p>
+          <p className="mt-1 truncate text-xs font-semibold text-[var(--text-secondary)]">
+            {user?.email}
+          </p>
         </div>
 
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-rose-600 transition hover:bg-rose-50"
+          className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-black text-rose-500 transition hover:bg-rose-500/10"
         >
           <LogOut size={18} />
           Logout
@@ -118,16 +130,17 @@ function Sidebar() {
   return (
     <>
       <motion.button
-        whileHover={{ scale: 1.05 }}
+        whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed bottom-5 right-5 z-50 flex h-13 w-13 items-center justify-center rounded-3xl bg-slate-950 text-white shadow-2xl shadow-slate-950/25 ring-1 ring-white/10 lg:hidden"
+        className="fixed bottom-5 right-5 z-50 grid h-13 w-13 place-items-center rounded-3xl bg-[#A7F36F] text-black shadow-2xl shadow-slate-950/20 ring-1 ring-black/5 lg:hidden"
+        aria-label="Open sidebar"
       >
         <Menu size={24} />
       </motion.button>
 
-      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 border-r border-slate-200 bg-white shadow-sm lg:block">
+      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-64 border-r border-[var(--border-soft)] bg-[var(--panel)] shadow-sm lg:block">
         <SidebarContent />
       </aside>
 
@@ -139,26 +152,27 @@ function Sidebar() {
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 lg:hidden"
           >
-            <motion.button
+            <button
               type="button"
-              aria-label="Close sidebar"
+              aria-label="Close sidebar overlay"
               onClick={() => setOpen(false)}
-              className="absolute inset-0 bg-slate-950/40 backdrop-blur-sm"
+              className="absolute inset-0 bg-slate-950/45 backdrop-blur-sm"
             />
 
             <motion.aside
-              initial={{ x: -300 }}
+              initial={{ x: -320 }}
               animate={{ x: 0 }}
-              exit={{ x: -300 }}
+              exit={{ x: -320 }}
               transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              className="absolute left-0 top-0 h-full w-[82vw] max-w-80 border-r border-slate-200 bg-white shadow-2xl"
+              className="absolute left-0 top-0 h-full w-[84vw] max-w-80 border-r border-[var(--border-soft)] bg-[var(--panel)] shadow-2xl"
             >
               <motion.button
-                whileHover={{ scale: 1.1 }}
+                whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.95 }}
                 type="button"
                 onClick={() => setOpen(false)}
-                className="absolute right-4 top-4 z-10 rounded-xl border-2 border-slate-200 bg-white p-2 text-slate-600 transition hover:bg-slate-100"
+                className="absolute right-4 top-4 z-10 rounded-2xl border border-[var(--border-soft)] bg-[var(--panel-soft)] p-2 text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
+                aria-label="Close sidebar"
               >
                 <X size={20} />
               </motion.button>

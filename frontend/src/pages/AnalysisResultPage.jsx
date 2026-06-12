@@ -9,11 +9,11 @@ import {
   Target,
 } from "lucide-react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 
 import AppLayout from "../components/common/AppLayout";
 import Badge from "../components/common/Badge";
 import Button from "../components/common/Button";
-import ScoreCard from "../components/common/ScoreCard";
 import {
   createStartup,
   togglePublishStartup,
@@ -139,6 +139,90 @@ function mapResultToStartupPayload(result) {
   };
 }
 
+function Reveal({ children, delay = 0 }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.55, delay, ease: "easeOut" }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function SectionBlock({ icon: Icon, title, description, children }) {
+  return (
+    <Reveal>
+      <section className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
+        <div className="mb-5 flex items-center gap-3">
+          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
+            <Icon size={21} />
+          </div>
+
+          <div>
+            <h2 className="font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
+              {title}
+            </h2>
+            {description && (
+              <p className="text-sm text-[var(--text-secondary)]">
+                {description}
+              </p>
+            )}
+          </div>
+        </div>
+
+        {children}
+      </section>
+    </Reveal>
+  );
+}
+
+function ProgressScore({ label, value }) {
+  const score = safeNumber(value);
+
+  return (
+    <div className="rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-4">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-black text-[var(--text-primary)]">{label}</p>
+        <p className="font-display text-2xl font-black tracking-[-0.05em] text-[#A7F36F]">
+          {score}
+        </p>
+      </div>
+
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-500/10">
+        <div
+          className="h-full rounded-full bg-[#A7F36F]"
+          style={{ width: `${Math.min(score, 100)}%` }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function InfoBox({ label, value }) {
+  return (
+    <div className="rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-5">
+      <p className="text-xs font-black uppercase tracking-wide text-[var(--text-secondary)]">
+        {label}
+      </p>
+
+      <p className="mt-2 text-sm leading-7 text-[var(--text-secondary)]">
+        {safeText(value)}
+      </p>
+    </div>
+  );
+}
+
+function EmptyText({ text }) {
+  return (
+    <p className="rounded-2xl border border-[var(--border-soft)] bg-[var(--panel-soft)] p-4 text-sm text-[var(--text-secondary)]">
+      {text}
+    </p>
+  );
+}
+
 function AnalysisResultPage() {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
@@ -156,10 +240,10 @@ function AnalysisResultPage() {
   const warnings = safeArray(result.warnings);
 
   const scores = [
-    ["Feasibility", getScore(result, "feasibility_score"), "emerald"],
-    ["Market", getScore(result, "market_score"), "indigo"],
-    ["Readiness", getScore(result, "investment_readiness_score"), "amber"],
-    ["Impact", getScore(result, "impact_score"), "emerald"],
+    ["Feasibility", getScore(result, "feasibility_score")],
+    ["Market", getScore(result, "market_score")],
+    ["Readiness", getScore(result, "investment_readiness_score")],
+    ["Impact", getScore(result, "impact_score")],
   ];
 
   const handleSave = async (publishAfterSave = false) => {
@@ -188,32 +272,37 @@ function AnalysisResultPage() {
   return (
     <AppLayout
       title="Analysis Result"
-      description="Review the startup report before saving or publishing."
+      description="Review the founder-side startup report before saving or publishing."
     >
-      {error ? (
-        <div className="mb-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600">
+      {error && (
+        <div className="mb-6 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-500">
           {error}
         </div>
-      ) : null}
+      )}
 
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
+      <motion.section
+        initial={{ opacity: 0, y: 26 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: "easeOut" }}
+        className="relative overflow-hidden rounded-[2.5rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm sm:p-8"
+      >
+        <div className="pointer-events-none absolute right-[-8rem] top-[-8rem] h-80 w-80 rounded-full bg-[#A7F36F]/20 blur-[120px]" />
 
-        <div className="relative z-10 grid gap-8 xl:grid-cols-[1fr_0.42fr] xl:items-center">
+        <div className="relative grid gap-8 xl:grid-cols-[1fr_0.38fr] xl:items-center">
           <div>
             <div className="flex flex-wrap gap-2">
               <Badge variant="success">
                 {safeText(result.category, "Startup")}
               </Badge>
               <Badge variant="neutral">{safeText(result.stage, "Idea")}</Badge>
-              <Badge variant="warning">AI Generated Report</Badge>
+              <Badge variant="warning">Founder Report</Badge>
             </div>
 
-            <h1 className="mt-5 max-w-4xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
+            <h1 className="mt-5 max-w-4xl font-display text-4xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)] sm:text-5xl">
               {safeText(result.startup_name, "Untitled Startup")}
             </h1>
 
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-white/58">
+            <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
               {safeText(result.one_line_pitch || result.one_liner)}
             </p>
 
@@ -221,7 +310,7 @@ function AnalysisResultPage() {
               <Button
                 disabled={saving}
                 onClick={() => handleSave(true)}
-                className="bg-[#A7F36F] text-black hover:bg-[#8EEA5A]"
+                className="bg-[#A7F36F] text-black hover:bg-white"
               >
                 {saving ? "Publishing..." : "Post to Marketplace"}
                 <ArrowRight size={17} />
@@ -241,79 +330,68 @@ function AnalysisResultPage() {
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur">
-            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-white/35">
+          <div className="rounded-[2rem] border border-[var(--border-soft)] bg-[#A7F36F] p-6 text-black">
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-black/50">
               Required Investment
             </p>
-            <p className="mt-3 font-display text-4xl font-semibold text-[#A7F36F]">
+
+            <p className="mt-3 font-display text-5xl font-black tracking-[-0.08em]">
               {money(result.required_investment)}
             </p>
 
-            <div className="mt-5 rounded-2xl bg-white/6 p-4">
-              <p className="text-xs text-white/40">Available budget</p>
-              <p className="mt-1 text-lg font-semibold">
+            <div className="mt-5 rounded-[1.5rem] bg-black/10 p-4">
+              <p className="text-xs font-bold text-black/50">
+                Available budget
+              </p>
+              <p className="mt-1 text-lg font-black">
                 {money(result.available_budget)}
               </p>
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-        {scores.map(([label, value, tone]) => (
-          <ScoreCard
-            key={`score-${label}`}
-            label={label}
-            value={safeNumber(value)}
-            tone={tone}
+      <div className="mt-6 space-y-6">
+        <SectionBlock
+          icon={BarChart3}
+          title="Startup Scores"
+          description="Core validation metrics from the AI report."
+        >
+          <div className="grid gap-4 md:grid-cols-2">
+            {scores.map(([label, value]) => (
+              <ProgressScore key={label} label={label} value={value} />
+            ))}
+          </div>
+        </SectionBlock>
+
+        <SectionBlock
+          icon={Lightbulb}
+          title="Problem"
+          description="The core market pain or user need."
+        >
+          <InfoBox
+            label="Problem Statement"
+            value={result.problem || result.problem_solution?.problem}
           />
-        ))}
-      </section>
+        </SectionBlock>
 
-      <section className="mt-6 grid gap-6 xl:grid-cols-[1fr_0.8fr]">
-        <div className="card p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-2xl bg-[#07120D] p-3 text-[#A7F36F]">
-              <Lightbulb size={22} />
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-semibold">
-                Problem & Solution
-              </h2>
-              <p className="text-sm text-slate-500">
-                Core startup logic extracted from founder input.
-              </p>
-            </div>
-          </div>
+        <SectionBlock
+          icon={Sparkles}
+          title="Solution"
+          description="Founder-side solution details. Investor teaser pages do not fully expose this."
+        >
+          <InfoBox
+            label="Solution Model"
+            value={result.solution || result.problem_solution?.solution}
+          />
+        </SectionBlock>
 
-          <div className="grid gap-4">
-            <InfoBox
-              label="Problem"
-              value={result.problem || result.problem_solution?.problem}
-            />
-            <InfoBox
-              label="Solution"
-              value={result.solution || result.problem_solution?.solution}
-            />
-          </div>
-        </div>
-
-        <div className="card p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
-              <CircleDollarSign size={22} />
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-semibold">
-                Revenue Model
-              </h2>
-              <p className="text-sm text-slate-500">
-                Monetization assumptions.
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-3">
+        <SectionBlock
+          icon={CircleDollarSign}
+          title="Revenue Model"
+          description="Monetization assumptions for founder review."
+        >
+          <div className="grid gap-3 md:grid-cols-2">
             {[
               ["Primary", result.revenue_model?.primary],
               ["Secondary", result.revenue_model?.secondary],
@@ -326,25 +404,13 @@ function AnalysisResultPage() {
               <InfoBox key={`revenue-${label}`} label={label} value={value} />
             ))}
           </div>
-        </div>
-      </section>
+        </SectionBlock>
 
-      <section className="mt-6 grid gap-6 xl:grid-cols-2">
-        <div className="card p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-2xl bg-amber-50 p-3 text-amber-700">
-              <ShieldAlert size={22} />
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-semibold">
-                Risk Analysis
-              </h2>
-              <p className="text-sm text-slate-500">
-                Operational risks and mitigation.
-              </p>
-            </div>
-          </div>
-
+        <SectionBlock
+          icon={ShieldAlert}
+          title="Risk Analysis"
+          description="Risks and mitigations to strengthen the concept before publishing."
+        >
           <div className="space-y-4">
             {risks.length ? (
               risks.map((risk, index) => {
@@ -354,12 +420,13 @@ function AnalysisResultPage() {
                 return (
                   <div
                     key={`risk-${index}`}
-                    className="rounded-3xl border border-slate-200 bg-slate-50 p-5"
+                    className="rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-5"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <h3 className="text-sm font-semibold">
+                      <h3 className="text-sm font-black text-[var(--text-primary)]">
                         {safeText(risk.risk || risk.title || risk)}
                       </h3>
+
                       <Badge
                         variant={
                           lowerLevel.includes("low")
@@ -373,7 +440,7 @@ function AnalysisResultPage() {
                       </Badge>
                     </div>
 
-                    <p className="mt-2 text-sm leading-7 text-slate-600">
+                    <p className="mt-2 text-sm leading-7 text-[var(--text-secondary)]">
                       {safeText(risk.mitigation)}
                     </p>
                   </div>
@@ -383,34 +450,25 @@ function AnalysisResultPage() {
               <EmptyText text="No risks provided." />
             )}
           </div>
-        </div>
+        </SectionBlock>
 
-        <div className="card p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-2xl bg-indigo-50 p-3 text-indigo-700">
-              <BarChart3 size={22} />
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-semibold">
-                Budget Breakdown
-              </h2>
-              <p className="text-sm text-slate-500">
-                Suggested first-use allocation.
-              </p>
-            </div>
-          </div>
-
+        <SectionBlock
+          icon={BarChart3}
+          title="Budget Breakdown"
+          description="Suggested first-use allocation for founder planning."
+        >
           <div className="space-y-3">
             {budgetBreakdown.length ? (
               budgetBreakdown.map((item, index) => (
                 <div
                   key={`budget-${index}`}
-                  className="flex items-center justify-between gap-4 rounded-2xl bg-slate-50 p-4"
+                  className="flex items-center justify-between gap-4 rounded-[1.25rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-4"
                 >
-                  <p className="text-sm font-semibold text-slate-700">
+                  <p className="text-sm font-black text-[var(--text-primary)]">
                     {safeText(item.item || item.title || item)}
                   </p>
-                  <p className="text-sm font-bold text-emerald-700">
+
+                  <p className="text-sm font-black text-emerald-500">
                     {safeText(item.cost || money(item.amount))}
                   </p>
                 </div>
@@ -419,34 +477,22 @@ function AnalysisResultPage() {
               <EmptyText text="No budget breakdown provided." />
             )}
           </div>
-        </div>
-      </section>
+        </SectionBlock>
 
-      <section className="mt-6 grid gap-6 xl:grid-cols-[0.85fr_1.15fr]">
-        <div className="card p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-2xl bg-[#F0FFE3] p-3 text-emerald-700">
-              <Sparkles size={22} />
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-semibold">
-                SDG Impact
-              </h2>
-              <p className="text-sm text-slate-500">
-                Economic growth alignment.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-3xl bg-[#F0FFE3] p-5">
-            <p className="text-sm font-semibold text-emerald-900">
+        <SectionBlock
+          icon={Sparkles}
+          title="SDG Impact"
+          description="Economic-growth and impact alignment."
+        >
+          <div className="rounded-[1.75rem] bg-[#A7F36F]/12 p-5">
+            <p className="text-sm font-black text-[var(--text-primary)]">
               {safeText(
                 result.sdg_impact?.primary_sdg || result.sdg_impact?.sdg,
                 "SDG 8: Decent Work and Economic Growth",
               )}
             </p>
 
-            <p className="mt-3 text-sm leading-7 text-emerald-900/75">
+            <p className="mt-3 text-sm leading-7 text-[var(--text-secondary)]">
               {safeText(
                 result.sdg_impact?.impact_reason ||
                   result.sdg_impact?.description,
@@ -454,9 +500,12 @@ function AnalysisResultPage() {
             </p>
 
             <div className="mt-5 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-white p-4">
-                <p className="text-xs text-slate-500">Estimated jobs</p>
-                <p className="mt-1 font-display text-2xl font-semibold">
+              <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--panel)] p-4">
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Estimated jobs
+                </p>
+
+                <p className="mt-1 font-display text-2xl font-black text-[var(--text-primary)]">
                   {safeText(
                     result.sdg_impact?.estimated_jobs_created ||
                       result.sdg_impact?.estimated_jobs,
@@ -465,9 +514,12 @@ function AnalysisResultPage() {
                 </p>
               </div>
 
-              <div className="rounded-2xl bg-white p-4">
-                <p className="text-xs text-slate-500">Income level</p>
-                <p className="mt-1 font-display text-xl font-semibold">
+              <div className="rounded-2xl border border-[var(--border-soft)] bg-[var(--panel)] p-4">
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Income level
+                </p>
+
+                <p className="mt-1 font-display text-xl font-black text-[var(--text-primary)]">
                   {safeText(
                     result.sdg_impact?.income_generation_level ||
                       result.sdg_impact?.income_level,
@@ -477,34 +529,25 @@ function AnalysisResultPage() {
               </div>
             </div>
           </div>
-        </div>
+        </SectionBlock>
 
-        <div className="card p-6">
-          <div className="mb-5 flex items-center gap-3">
-            <div className="rounded-2xl bg-[#07120D] p-3 text-[#A7F36F]">
-              <Target size={22} />
-            </div>
-            <div>
-              <h2 className="font-display text-2xl font-semibold">
-                7-Day Action Plan
-              </h2>
-              <p className="text-sm text-slate-500">
-                Immediate founder execution plan.
-              </p>
-            </div>
-          </div>
-
-          <div className="grid gap-3 md:grid-cols-2">
+        <SectionBlock
+          icon={Target}
+          title="7-Day Action Plan"
+          description="Immediate execution tasks before pitching."
+        >
+          <div className="space-y-3">
             {actionPlan.length ? (
               actionPlan.map((step, index) => (
                 <div
                   key={`action-${index}`}
-                  className="flex gap-3 rounded-[22px] bg-slate-50 p-4"
+                  className="flex gap-3 rounded-[1.4rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-4"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#07120D] text-xs font-semibold text-[#A7F36F]">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#A7F36F] text-xs font-black text-black">
                     {safeText(step.day, index + 1)}
                   </span>
-                  <p className="text-sm leading-6 text-slate-600">
+
+                  <p className="text-sm leading-6 text-[var(--text-secondary)]">
                     {safeText(step.task || step)}
                   </p>
                 </div>
@@ -513,62 +556,32 @@ function AnalysisResultPage() {
               <EmptyText text="No action plan provided." />
             )}
           </div>
-        </div>
-      </section>
+        </SectionBlock>
 
-      <section className="mt-6 rounded-[30px] border border-slate-200 bg-white p-6 shadow-sm soft-shadow">
-        <div className="mb-4 flex items-center gap-3">
-          <div className="rounded-2xl bg-slate-950 p-3 text-[#A7F36F]">
-            <MessageIcon />
-          </div>
-          <div>
-            <h2 className="font-display text-2xl font-semibold">
-              Pitch Script
-            </h2>
-            <p className="text-sm text-slate-500">
-              Founder-ready verbal explanation.
-            </p>
-          </div>
-        </div>
+        <SectionBlock
+          icon={Sparkles}
+          title="Pitch Script"
+          description="Founder-ready verbal explanation."
+        >
+          <p className="rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-5 text-sm leading-7 text-[var(--text-secondary)]">
+            {safeText(result.pitch_script)}
+          </p>
 
-        <p className="rounded-3xl bg-slate-50 p-5 text-sm leading-7 text-slate-700">
-          {safeText(result.pitch_script)}
-        </p>
+          {warnings.length ? (
+            <div className="mt-5 rounded-[1.5rem] border border-amber-500/20 bg-amber-500/10 p-5">
+              <h3 className="text-sm font-black text-amber-500">Warnings</h3>
 
-        {warnings.length ? (
-          <div className="mt-5 rounded-3xl border border-amber-200 bg-amber-50 p-5">
-            <h3 className="text-sm font-semibold text-amber-900">Warnings</h3>
-            <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-amber-800">
-              {warnings.map((warning, index) => (
-                <li key={`warning-${index}`}>{safeText(warning)}</li>
-              ))}
-            </ul>
-          </div>
-        ) : null}
-      </section>
+              <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-6 text-[var(--text-secondary)]">
+                {warnings.map((warning, index) => (
+                  <li key={`warning-${index}`}>{safeText(warning)}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+        </SectionBlock>
+      </div>
     </AppLayout>
   );
-}
-
-function InfoBox({ label, value }) {
-  return (
-    <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-        {label}
-      </p>
-      <p className="mt-2 text-sm leading-7 text-slate-700">{safeText(value)}</p>
-    </div>
-  );
-}
-
-function EmptyText({ text }) {
-  return (
-    <p className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">{text}</p>
-  );
-}
-
-function MessageIcon() {
-  return <Sparkles size={22} />;
 }
 
 export default AnalysisResultPage;

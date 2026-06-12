@@ -1,5 +1,11 @@
 import { GoogleLogin } from "@react-oauth/google";
-import { ArrowRight, Building2, Flame, Lightbulb, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Lightbulb,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { motion } from "framer-motion";
@@ -12,33 +18,25 @@ const roles = [
   {
     value: "entrepreneur",
     title: "Founder",
-    description: "Validate concepts and publish startup opportunities.",
+    description: "Validate ideas and publish startup concepts.",
     icon: Lightbulb,
   },
   {
     value: "investor",
     title: "Investor",
-    description: "Discover startups and start deal conversations.",
+    description: "Discover concepts and connect with founders.",
     icon: Building2,
   },
 ];
 
 function redirectByRole(user, navigate) {
   navigate(
-    user.role === "investor" ? "/investor/dashboard" : "/entrepreneur/dashboard",
+    user.role === "investor"
+      ? "/investor/dashboard"
+      : "/entrepreneur/dashboard",
     { replace: true },
   );
 }
-
-const leftVariants = {
-  hidden: { opacity: 0, x: -40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.55 } },
-};
-
-const rightVariants = {
-  hidden: { opacity: 0, x: 40 },
-  visible: { opacity: 1, x: 0, transition: { duration: 0.55, delay: 0.12 } },
-};
 
 function Register() {
   const navigate = useNavigate();
@@ -84,42 +82,59 @@ function Register() {
   };
 
   return (
-    <main className="grid min-h-screen bg-slate-50 lg:grid-cols-[1.02fr_0.98fr]">
-      <motion.section
-        variants={leftVariants}
-        initial="hidden"
-        animate="visible"
-        className="flex items-center justify-center px-4 py-10 sm:px-6 lg:px-10"
-      >
+    <main className="relative min-h-screen overflow-hidden bg-[var(--surface)] text-[var(--text-primary)]">
+      <div className="pointer-events-none fixed inset-0 z-0">
+        <div className="absolute left-1/2 top-[-22rem] h-[46rem] w-[46rem] -translate-x-1/2 rounded-full bg-[#A7F36F]/20 blur-[170px]" />
+        <div className="absolute right-[-16rem] bottom-[-18rem] h-[38rem] w-[38rem] rounded-full bg-emerald-500/10 blur-[160px]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(148,163,184,0.08)_1px,transparent_1px),linear-gradient(to_bottom,rgba(148,163,184,0.08)_1px,transparent_1px)] bg-[size:76px_76px] opacity-20" />
+      </div>
+
+      <section className="relative z-10 grid min-h-screen place-items-center px-4 py-10">
         <div className="w-full max-w-lg">
-          <Link to="/" className="mb-8 flex items-center gap-3">
-            <motion.div
-              whileHover={{ rotate: 10, scale: 1.06 }}
-              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#07120D] text-[#A7F36F]"
+          <motion.div
+            initial={{ opacity: 0, y: 26 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: "easeOut" }}
+            className="mb-8 text-center"
+          >
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center gap-3"
             >
-              <Flame size={22} />
-            </motion.div>
-            <p className="font-display text-2xl font-bold">Nexora</p>
-          </Link>
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-[#A7F36F] text-black">
+                <Sparkles size={20} />
+              </span>
+              <span className="font-display text-3xl font-black tracking-[-0.05em]">
+                Nexora
+              </span>
+            </Link>
+
+            <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--panel)] px-4 py-2 text-sm font-bold text-[var(--text-secondary)]">
+              <ShieldCheck size={15} className="text-emerald-500" />
+              Role-based workspace setup
+            </div>
+          </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.2 }}
-            className="card p-8"
+            initial={{ opacity: 0, y: 30, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: "easeOut" }}
+            className="rounded-[2.25rem] border border-[var(--border-soft)] bg-[var(--panel)]/85 p-6 shadow-[var(--shadow-soft)] backdrop-blur-2xl sm:p-8"
           >
-            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900">
-              Create your workspace
-            </h1>
-            <p className="mt-2 text-sm leading-6 text-slate-600">
-              Choose your role and start with the correct dashboard.
-            </p>
+            <div className="text-center">
+              <h1 className="font-display text-4xl font-black tracking-[-0.06em] text-[var(--text-primary)]">
+                Create account
+              </h1>
+              <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
+                Choose your role and start with the right Nexora workspace.
+              </p>
+            </div>
 
-            {error ? (
-              <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
+            {error && (
+              <div className="mt-6 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-500">
                 {error}
               </div>
-            ) : null}
+            )}
 
             <form onSubmit={handleSubmit} className="mt-7 space-y-5">
               <div className="grid gap-3 sm:grid-cols-2">
@@ -132,24 +147,26 @@ function Register() {
                       key={role.value}
                       type="button"
                       onClick={() => updateField("role", role.value)}
-                      className={`rounded-3xl border p-5 text-left transition ${
+                      className={`rounded-[1.5rem] border p-5 text-left transition hover:-translate-y-0.5 ${
                         active
-                          ? "border-[#A7F36F] bg-[#F0FFE3] shadow-sm"
-                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                          ? "border-[#A7F36F] bg-[#A7F36F]/12 shadow-[0_18px_50px_-34px_rgba(167,243,111,0.7)]"
+                          : "border-[var(--border-soft)] bg-[var(--panel-soft)] hover:bg-[var(--panel)]"
                       }`}
                     >
                       <div
-                        className={`mb-4 flex h-12 w-12 items-center justify-center rounded-2xl ${
-                          active ? "bg-[#07120D] text-[#A7F36F]" : "bg-slate-100 text-slate-600"
+                        className={`mb-4 grid h-11 w-11 place-items-center rounded-2xl ${
+                          active
+                            ? "bg-[#A7F36F] text-black"
+                            : "bg-[var(--panel)] text-[var(--text-secondary)]"
                         }`}
                       >
-                        <Icon size={22} />
+                        <Icon size={21} />
                       </div>
 
-                      <h3 className="font-display text-lg font-bold text-slate-900">
+                      <h3 className="font-display text-lg font-black tracking-[-0.04em] text-[var(--text-primary)]">
                         {role.title}
                       </h3>
-                      <p className="mt-2 text-xs leading-5 text-slate-600">
+                      <p className="mt-2 text-xs leading-5 text-[var(--text-secondary)]">
                         {role.description}
                       </p>
                     </button>
@@ -160,7 +177,9 @@ function Register() {
               <Input
                 label="Full name"
                 value={form.full_name}
-                onChange={(event) => updateField("full_name", event.target.value)}
+                onChange={(event) =>
+                  updateField("full_name", event.target.value)
+                }
                 placeholder="Your full name"
                 required
               />
@@ -178,96 +197,56 @@ function Register() {
                 label="Password"
                 type="password"
                 value={form.password}
-                onChange={(event) => updateField("password", event.target.value)}
+                onChange={(event) =>
+                  updateField("password", event.target.value)
+                }
                 placeholder="Minimum 8 characters"
                 required
               />
 
-              <Button type="submit" disabled={loading} size="md" className="w-full">
+              <Button
+                type="submit"
+                disabled={loading}
+                size="md"
+                className="w-full"
+              >
                 {loading ? "Creating account..." : "Create account"}
                 <ArrowRight size={18} />
               </Button>
             </form>
 
             <div className="my-7 flex items-center gap-3">
-              <div className="h-px flex-1 bg-slate-300" />
-              <span className="text-xs font-semibold text-slate-500">OR</span>
-              <div className="h-px flex-1 bg-slate-300" />
+              <div className="h-px flex-1 bg-[var(--border-soft)]" />
+              <span className="text-xs font-black text-[var(--text-secondary)]">
+                OR
+              </span>
+              <div className="h-px flex-1 bg-[var(--border-soft)]" />
             </div>
 
             <div className="flex justify-center">
               <GoogleLogin
                 onSuccess={handleGoogleSuccess}
-                onError={() => setError("Google signup was cancelled or failed.")}
+                onError={() =>
+                  setError("Google signup was cancelled or failed.")
+                }
                 theme="outline"
                 size="large"
                 width="100%"
               />
             </div>
 
-            <p className="mt-7 text-center text-sm text-slate-600">
+            <p className="mt-7 text-center text-sm text-[var(--text-secondary)]">
               Already have an account?{" "}
               <Link
                 to="/login"
-                className="font-bold text-emerald-600 transition hover:text-emerald-700 hover:underline"
+                className="font-black text-emerald-500 transition hover:text-[#A7F36F] hover:underline"
               >
                 Login
               </Link>
             </p>
           </motion.div>
         </div>
-      </motion.section>
-
-      <motion.section
-        variants={rightVariants}
-        initial="hidden"
-        animate="visible"
-        className="relative hidden overflow-hidden bg-[#07120D] p-12 text-white lg:flex lg:flex-col lg:justify-between"
-      >
-        <div className="absolute -right-40 -top-40 h-96 w-96 rounded-full bg-[#A7F36F]/15 blur-3xl" />
-        <div className="absolute -left-32 bottom-0 h-96 w-96 rounded-full bg-emerald-500/10 blur-3xl" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-
-        <div className="relative z-10 rounded-[28px] border border-white/10 bg-white/6 p-7 backdrop-blur-lg">
-          <p className="text-sm font-bold text-emerald-300">Startup Concept Preview</p>
-          <h2 className="mt-4 font-display text-4xl font-bold tracking-tight">
-            FarmFresh Rescue
-          </h2>
-          <p className="mt-4 text-sm leading-7 text-white/60">
-            Vegetable rescue and delivery network helping farmers reduce waste
-            and reach nearby buyers sustainably.
-          </p>
-
-          <div className="mt-7 grid grid-cols-2 gap-3">
-            {[
-              ["86", "Feasibility"],
-              ["82", "Market"],
-              ["78", "Readiness"],
-              ["88", "Impact"],
-            ].map(([value, label]) => (
-              <div
-                key={label}
-                className="rounded-2xl border border-white/10 bg-white/6 p-4 backdrop-blur"
-              >
-                <p className="font-display text-3xl font-bold text-[#A7F36F]">{value}</p>
-                <p className="mt-1 text-xs text-white/50">{label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="relative z-10 flex items-center gap-3 rounded-3xl border border-white/10 bg-white/6 p-5 backdrop-blur-lg">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#A7F36F] text-black">
-            <ShieldCheck size={18} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-white">Role-based onboarding</p>
-            <p className="text-xs text-white/50">
-              Founders and investors land in the right workspace automatically.
-            </p>
-          </div>
-        </div>
-      </motion.section>
+      </section>
     </main>
   );
 }

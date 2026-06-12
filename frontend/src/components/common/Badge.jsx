@@ -1,18 +1,19 @@
 import { motion } from "framer-motion";
 
 const variants = {
-  success: "bg-emerald-50 text-emerald-800 border-emerald-200",
-  warning: "bg-amber-50 text-amber-800 border-amber-200",
-  danger: "bg-rose-50 text-rose-800 border-rose-200",
-  info: "bg-indigo-50 text-indigo-800 border-indigo-200",
-  neutral: "bg-slate-50 text-slate-700 border-slate-200",
+  success: "border-emerald-500/20 bg-emerald-500/10 text-emerald-500",
+  warning: "border-amber-500/20 bg-amber-500/10 text-amber-500",
+  danger: "border-rose-500/20 bg-rose-500/10 text-rose-500",
+  info: "border-indigo-500/20 bg-indigo-500/10 text-indigo-500",
+  neutral:
+    "border-[var(--border-soft)] bg-[var(--panel-soft)] text-[var(--text-secondary)]",
 };
 
-function Badge({ children, variant = "neutral" }) {
+function Badge({ children, variant = "neutral", className = "" }) {
   return (
     <motion.span
-      whileHover={{ scale: 1.05 }}
-      className={`inline-flex items-center rounded-full border px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] transition ${variants[variant]}`}
+      whileHover={{ scale: 1.04 }}
+      className={`inline-flex w-fit items-center rounded-full border px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.14em] transition ${variants[variant]} ${className}`}
     >
       {children}
     </motion.span>

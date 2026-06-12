@@ -11,7 +11,7 @@ function ScrollProgress() {
 
   return (
     <motion.div
-      className="fixed left-0 right-0 top-0 z-50 h-1.5 origin-left bg-emerald-500 shadow-lg shadow-emerald-500/20"
+      className="fixed left-0 right-0 top-0 z-[70] h-1 origin-left bg-[#A7F36F] shadow-lg shadow-emerald-500/20"
       style={{ scaleX }}
     />
   );

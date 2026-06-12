@@ -5,17 +5,28 @@ const steps = [
   "Evaluating market clarity",
   "Estimating budget feasibility",
   "Scoring investment readiness",
-  "Preparing investor summary",
+  "Preparing founder report",
 ];
 
 function LoadingPipeline({ activeStep = 0 }) {
   return (
-    <div className="rounded-xl border border-borderSoft bg-white p-6 soft-shadow">
-      <h3 className="font-display text-lg font-semibold">Analyzing concept</h3>
-      <p className="mt-2 text-sm text-textSecondary">
-        Nexora is converting your idea into an investor-readable startup
-        concept.
-      </p>
+    <div className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
+      <div className="flex items-center gap-3">
+        <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
+          <Loader2 size={20} className="animate-spin" />
+        </div>
+
+        <div>
+          <h3 className="font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
+            Analyzing concept
+          </h3>
+
+          <p className="mt-1 text-sm leading-6 text-[var(--text-secondary)]">
+            Nexora is converting your founder input into a structured startup
+            report.
+          </p>
+        </div>
+      </div>
 
       <div className="mt-6 space-y-3">
         {steps.map((step, index) => {
@@ -25,36 +36,56 @@ function LoadingPipeline({ activeStep = 0 }) {
           return (
             <div
               key={step}
-              className={`flex items-center gap-3 rounded-xl border px-4 py-3 transition ${
+              className={`flex items-center gap-3 rounded-[1.5rem] border px-4 py-3 transition ${
                 completed
-                  ? "border-emerald-200 bg-emerald-50"
+                  ? "border-[#A7F36F]/40 bg-[#A7F36F]/12"
                   : active
-                  ? "border-emerald-100 bg-white"
-                  : "border-borderSoft bg-panel"
+                    ? "border-emerald-500/25 bg-emerald-500/10"
+                    : "border-[var(--border-soft)] bg-[var(--panel-soft)]"
               }`}
             >
-              <div className="flex h-8 w-8 items-center justify-center">
+              <div className="grid h-9 w-9 shrink-0 place-items-center rounded-2xl bg-[var(--panel)]">
                 {completed ? (
-                  <CheckCircle2 size={18} className="text-emerald-600" />
+                  <CheckCircle2 size={18} className="text-emerald-500" />
                 ) : active ? (
-                  <Loader2 size={18} className="animate-spin text-emerald-600" />
+                  <Loader2
+                    size={18}
+                    className="animate-spin text-emerald-500"
+                  />
                 ) : (
-                  <div className="h-2 w-2 rounded-full bg-slate-300" />
+                  <div className="h-2.5 w-2.5 rounded-full bg-[var(--text-secondary)]/35" />
                 )}
               </div>
 
-              <div className="flex-1">
-                <div className={`text-sm font-medium ${completed || active ? "text-emerald-800" : "text-textSecondary"}`}>
+              <div className="min-w-0 flex-1">
+                <p
+                  className={`truncate text-sm font-black ${
+                    completed || active
+                      ? "text-[var(--text-primary)]"
+                      : "text-[var(--text-secondary)]"
+                  }`}
+                >
                   {step}
-                </div>
-                <div className="text-xs text-slate-400">{completed ? "Completed" : active ? "In progress" : "Pending"}</div>
+                </p>
+
+                <p className="mt-0.5 text-xs font-semibold text-[var(--text-secondary)]">
+                  {completed ? "Completed" : active ? "In progress" : "Pending"}
+                </p>
               </div>
 
-              <div className="w-16">
-                <div className="h-2 rounded-full bg-slate-100">
+              <div className="hidden w-20 sm:block">
+                <div className="h-2 overflow-hidden rounded-full bg-slate-500/10">
                   <div
-                    className={`h-full rounded-full ${completed ? "bg-emerald-600" : active ? "bg-emerald-400" : "bg-slate-200"}`}
-                    style={{ width: completed ? "100%" : active ? "40%" : "6%" }}
+                    className={`h-full rounded-full ${
+                      completed
+                        ? "bg-[#A7F36F]"
+                        : active
+                          ? "bg-emerald-500"
+                          : "bg-slate-400/40"
+                    }`}
+                    style={{
+                      width: completed ? "100%" : active ? "46%" : "8%",
+                    }}
                   />
                 </div>
               </div>

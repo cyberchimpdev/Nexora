@@ -1,6 +1,7 @@
-import { ArrowRight, Bookmark, Eye, Trash2 } from "lucide-react";
+import { ArrowRight, Bookmark, Eye, MessageCircle, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
 import AppLayout from "../components/common/AppLayout";
 import Badge from "../components/common/Badge";
@@ -11,6 +12,39 @@ function riskVariant(risk) {
   if (risk === "low") return "success";
   if (risk === "high") return "danger";
   return "warning";
+}
+
+function formatMoney(value) {
+  const amount = Number(value || 0);
+
+  if (amount >= 100000) return `NPR ${(amount / 100000).toFixed(1)}L`;
+  if (amount >= 1000) return `NPR ${(amount / 1000).toFixed(0)}K`;
+
+  return `NPR ${amount.toLocaleString()}`;
+}
+
+function SignalBox({ label, value, accent = false }) {
+  return (
+    <div
+      className={`rounded-[1.25rem] border p-4 ${
+        accent
+          ? "border-[#A7F36F]/40 bg-[#A7F36F]/12"
+          : "border-[var(--border-soft)] bg-[var(--panel-soft)]"
+      }`}
+    >
+      <p
+        className={`text-xs font-black uppercase tracking-wide ${
+          accent ? "text-emerald-500" : "text-[var(--text-secondary)]"
+        }`}
+      >
+        {label}
+      </p>
+
+      <p className="mt-1 font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
+        {value}
+      </p>
+    </div>
+  );
 }
 
 function WatchlistPage() {
@@ -34,16 +68,7 @@ function WatchlistPage() {
   }
 
   useEffect(() => {
-    let mounted = true;
-
-    (async () => {
-      if (!mounted) return;
-      await loadWatchlist();
-    })();
-
-    return () => {
-      mounted = false;
-    };
+    loadWatchlist();
   }, []);
 
   const handleRemove = async (watchlistId) => {
@@ -60,177 +85,149 @@ function WatchlistPage() {
     }
   };
 
+  const highFeasibilityCount = items.filter(
+    (item) => Number(item.startup_detail?.feasibility_score || 0) >= 80,
+  ).length;
+
   return (
     <AppLayout
       title="Watchlist"
-      description="Track saved startup concepts and review them later."
+      description="Track saved startup teasers and return when ready to chat."
     >
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
+      <motion.section
+        initial={{ opacity: 0, y: 26 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: "easeOut" }}
+        className="relative overflow-hidden rounded-[2.5rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm sm:p-8"
+      >
+        <div className="pointer-events-none absolute right-[-7rem] top-[-7rem] h-72 w-72 rounded-full bg-[#A7F36F]/20 blur-[110px]" />
 
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <Badge variant="success">Saved Deal Flow</Badge>
 
-            <h2 className="mt-5 max-w-4xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Keep promising opportunities close.
-            </h2>
+            <h1 className="mt-5 max-w-4xl font-display text-4xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)] sm:text-5xl">
+              Keep promising startups close.
+            </h1>
 
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-white/58">
-              Save interesting startups from the marketplace, compare their
-              readiness, and return when you are ready to contact the founder.
+            <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
+              Save interesting opportunities, review concise signals, and start
+              founder conversations when ready.
             </p>
           </div>
 
           <Link to="/investor/marketplace">
-            <Button className="bg-[#A7F36F] text-black hover:bg-[#8EEA5A]">
+            <Button className="bg-[#A7F36F] text-black hover:bg-white">
               Open Marketplace
               <ArrowRight size={17} />
             </Button>
           </Link>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="mt-6 grid gap-5 md:grid-cols-3">
-        <div className="card p-6">
-          <p className="text-sm font-medium text-slate-500">Saved Startups</p>
-          <p className="mt-3 font-display text-4xl font-semibold">
-            {items.length}
-          </p>
-        </div>
+      <section className="mt-6 rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
+        <h2 className="font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
+          Watchlist Overview
+        </h2>
 
-        <div className="card p-6">
-          <p className="text-sm font-medium text-slate-500">High Feasibility</p>
-          <p className="mt-3 font-display text-4xl font-semibold text-emerald-700">
-            {
-              items.filter(
-                (item) =>
-                  Number(item.startup_detail?.feasibility_score || 0) >= 80,
-              ).length
-            }
-          </p>
-        </div>
-
-        <div className="card p-6">
-          <p className="text-sm font-medium text-slate-500">Review Queue</p>
-          <p className="mt-3 font-display text-4xl font-semibold text-amber-600">
-            {items.length}
-          </p>
+        <div className="mt-5 grid gap-3 md:grid-cols-3">
+          <SignalBox label="Saved Startups" value={items.length} accent />
+          <SignalBox label="High Feasibility" value={highFeasibilityCount} />
+          <SignalBox label="Review Queue" value={items.length} />
         </div>
       </section>
 
-      {error ? (
-        <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600">
+      {error && (
+        <div className="mt-6 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-500">
           {error}
         </div>
-      ) : null}
+      )}
 
       {loading ? (
-        <section className="mt-6 grid gap-5 lg:grid-cols-2">
-          {[1, 2].map((item) => (
+        <section className="mt-6 space-y-4">
+          {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-80 animate-pulse rounded-[30px] border border-slate-200 bg-white"
+              className="h-72 animate-pulse rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)]"
             />
           ))}
         </section>
       ) : items.length === 0 ? (
-        <section className="mt-6 rounded-[34px] border border-slate-200 bg-white p-10 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-[#07120D] text-[#A7F36F]">
+        <motion.section
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-6 rounded-[2.5rem] border border-[var(--border-soft)] bg-[var(--panel)] p-10 text-center shadow-sm"
+        >
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-[#A7F36F] text-black">
             <Bookmark size={28} />
           </div>
 
-          <h2 className="mt-5 font-display text-3xl font-semibold">
+          <h2 className="mt-5 font-display text-3xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
             Watchlist is empty
           </h2>
 
-          <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-slate-500">
-            Add startups from the marketplace to build your review queue.
+          <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[var(--text-secondary)]">
+            Add startups from the marketplace to build your investor review
+            queue.
           </p>
 
           <Link to="/investor/marketplace">
-            <Button className="mt-6 bg-[#07120D] hover:bg-black">
+            <Button className="mt-6 bg-[#A7F36F] text-black hover:bg-white">
               Browse Marketplace
               <ArrowRight size={17} />
             </Button>
           </Link>
-        </section>
+        </motion.section>
       ) : (
-        <section className="mt-6 grid gap-5 lg:grid-cols-2">
-          {items.map((item) => {
+        <section className="mt-6 space-y-4">
+          {items.map((item, index) => {
             const startup = item.startup_detail;
 
             return (
-              <article key={item.id} className="card overflow-hidden">
-                <div className="bg-[#07120D] p-6 text-white">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
-                    <Badge variant="success">{startup.category}</Badge>
-                    <Badge variant={riskVariant(startup.risk_level)}>
-                      {startup.risk_level?.toUpperCase()} Risk
-                    </Badge>
-                  </div>
-
-                  <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight">
-                    {startup.name}
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-7 text-white/55">
-                    {startup.pitch_summary || startup.solution}
-                  </p>
-                </div>
-
-                <div className="p-6">
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {[
-                      ["Feasibility", startup.feasibility_score],
-                      ["Market", startup.market_score],
-                      ["Readiness", startup.investment_readiness_score],
-                      ["Impact", startup.impact_score],
-                    ].map(([label, value]) => (
-                      <div key={label} className="rounded-2xl bg-slate-50 p-4">
-                        <p className="font-display text-2xl font-semibold">
-                          {value}
-                        </p>
-                        <p className="mt-1 text-xs text-slate-500">{label}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="mt-5 grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-2xl bg-[#F0FFE3] p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
-                        Investment
-                      </p>
-                      <p className="mt-2 text-sm font-bold text-emerald-950">
-                        NPR{" "}
-                        {Number(
-                          startup.required_investment || 0,
-                        ).toLocaleString()}
-                      </p>
+              <motion.article
+                key={item.id}
+                initial={{ opacity: 0, y: 22 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, delay: index * 0.04 }}
+                className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]"
+              >
+                <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                  <div>
+                    <div className="flex flex-wrap gap-2">
+                      <Badge variant="info">
+                        {startup.category || "Startup"}
+                      </Badge>
+                      <Badge variant={riskVariant(startup.risk_level)}>
+                        {(startup.risk_level || "medium").toUpperCase()} Risk
+                      </Badge>
+                      <Badge variant="neutral">
+                        {startup.stage || "Early"}
+                      </Badge>
                     </div>
 
-                    <div className="rounded-2xl bg-slate-50 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                        Location
-                      </p>
-                      <p className="mt-2 text-sm font-bold">
-                        {startup.location}
-                      </p>
-                    </div>
+                    <h2 className="mt-5 font-display text-3xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)]">
+                      {startup.name}
+                    </h2>
 
-                    <div className="rounded-2xl bg-slate-50 p-4">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                        Stage
-                      </p>
-                      <p className="mt-2 text-sm font-bold">{startup.stage}</p>
-                    </div>
+                    <p className="mt-3 line-clamp-2 max-w-4xl text-sm leading-7 text-[var(--text-secondary)]">
+                      {startup.pitch_summary ||
+                        startup.problem ||
+                        "Founder has not added a public teaser yet."}
+                    </p>
                   </div>
 
-                  <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+                  <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
                     <Link to={`/investor/startups/${startup.id}`}>
-                      <Button variant="secondary">
+                      <Button variant="secondary" className="w-full">
                         <Eye size={17} />
-                        Review Startup
+                        Review
+                      </Button>
+                    </Link>
+
+                    <Link to={`/messages?startup=${startup.id}`}>
+                      <Button className="w-full bg-[#A7F36F] text-black hover:bg-white">
+                        <MessageCircle size={17} />
+                        Chat
                       </Button>
                     </Link>
 
@@ -238,13 +235,40 @@ function WatchlistPage() {
                       variant="danger"
                       disabled={actionId === item.id}
                       onClick={() => handleRemove(item.id)}
+                      className="w-full"
                     >
                       <Trash2 size={17} />
                       Remove
                     </Button>
                   </div>
                 </div>
-              </article>
+
+                <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  <SignalBox
+                    label="Score"
+                    value={startup.feasibility_score || 0}
+                    accent
+                  />
+                  <SignalBox
+                    label="Funding"
+                    value={formatMoney(startup.required_investment)}
+                    accent
+                  />
+                  <SignalBox
+                    label="Location"
+                    value={startup.location || "N/A"}
+                  />
+                  <SignalBox label="Stage" value={startup.stage || "Early"} />
+                </div>
+
+                <div className="mt-5 rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-4">
+                  <p className="text-xs font-semibold leading-5 text-[var(--text-secondary)]">
+                    Solution, use of funds, revenue assumptions, customer proof,
+                    and detailed AI report are reserved for founder
+                    conversation.
+                  </p>
+                </div>
+              </motion.article>
             );
           })}
         </section>

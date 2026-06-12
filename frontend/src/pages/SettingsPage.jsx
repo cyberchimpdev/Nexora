@@ -8,25 +8,42 @@ import {
   Sun,
   UserCog,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
 import AppLayout from "../components/common/AppLayout";
+import Badge from "../components/common/Badge";
 import Button from "../components/common/Button";
 import useAuth from "../hooks/useAuth";
+
+const defaultSettings = {
+  email_notifications: true,
+  investor_messages: true,
+  startup_updates: true,
+  marketing_updates: false,
+  dark_mode: false,
+  public_profile: true,
+};
 
 function SettingsPage() {
   const { logout } = useAuth();
 
-  const [settings, setSettings] = useState({
-    email_notifications: true,
-    investor_messages: true,
-    startup_updates: true,
-    marketing_updates: false,
-    dark_mode: false,
-    public_profile: true,
-  });
-
+  const [settings, setSettings] = useState(defaultSettings);
   const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem("nexora_settings");
+      if (stored) {
+        setSettings((current) => ({
+          ...current,
+          ...JSON.parse(stored),
+        }));
+      }
+    } catch {
+      setSettings(defaultSettings);
+    }
+  }, []);
 
   const updateSetting = (key) => {
     setSettings((current) => ({
@@ -44,152 +61,208 @@ function SettingsPage() {
   return (
     <AppLayout
       title="Settings"
-      description="Manage notifications, privacy, preferences, and account controls."
+      description="Manage notifications, privacy, appearance, and account controls."
     >
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
+      <motion.section
+        initial={{ opacity: 0, y: 26 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: "easeOut" }}
+        className="relative overflow-hidden rounded-[2.5rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm sm:p-8"
+      >
+        <div className="pointer-events-none absolute right-[-7rem] top-[-7rem] h-72 w-72 rounded-full bg-[#A7F36F]/20 blur-[110px]" />
 
-        <div className="relative z-10 grid gap-8 xl:grid-cols-[1fr_0.42fr] xl:items-center">
+        <div className="relative flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#A7F36F]/20 bg-[#A7F36F]/10 px-4 py-2 text-sm font-semibold text-[#D6FFB8]">
-              <UserCog size={16} />
-              Account Controls
-            </div>
+            <Badge variant="success">Account Controls</Badge>
 
-            <h2 className="mt-5 max-w-4xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Personalize your Nexora workspace.
-            </h2>
+            <h1 className="mt-5 max-w-4xl font-display text-4xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)] sm:text-5xl">
+              Personalize your workspace.
+            </h1>
 
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-white/58">
-              Control notifications, privacy settings, appearance, and account
-              preferences from one place.
+            <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
+              Control communication, visibility, appearance preferences, and
+              session actions from one clean place.
             </p>
           </div>
 
-          <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur">
-            <Shield size={24} className="text-[#A7F36F]" />
-            <h3 className="mt-5 font-display text-2xl font-semibold">
+          <div className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-5">
+            <Shield size={24} className="text-emerald-500" />
+            <h2 className="mt-5 font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
               Privacy First
-            </h3>
-            <p className="mt-3 text-sm leading-7 text-white/55">
-              Your startup conversations and reports remain visible only to
-              authorized participants.
+            </h2>
+            <p className="mt-3 text-sm leading-7 text-[var(--text-secondary)]">
+              Startup reports and deal conversations remain visible only to
+              authorized users.
             </p>
           </div>
         </div>
-      </section>
+      </motion.section>
 
-      {saved ? (
-        <div className="mt-6 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+      {saved && (
+        <div className="mt-6 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-500">
           Settings saved successfully.
         </div>
-      ) : null}
+      )}
 
-      <section className="mt-6 grid gap-6 xl:grid-cols-2">
-        <div className="card p-6">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-2xl bg-[#07120D] p-3 text-[#A7F36F]">
-              <Bell size={22} />
-            </div>
+      <div className="mt-6 space-y-6">
+        <SettingsSection
+          icon={Bell}
+          title="Notifications"
+          description="Manage communication preferences."
+        >
+          <div className="space-y-3">
+            <ToggleCard
+              title="Email Notifications"
+              description="Receive important account and workspace updates."
+              enabled={settings.email_notifications}
+              onToggle={() => updateSetting("email_notifications")}
+            />
 
-            <div>
-              <h2 className="font-display text-2xl font-semibold">
-                Notifications
-              </h2>
-              <p className="text-sm text-slate-500">
-                Manage communication preferences.
-              </p>
-            </div>
+            <ToggleCard
+              title="Investor Messages"
+              description="Notify when a founder or investor sends a message."
+              enabled={settings.investor_messages}
+              onToggle={() => updateSetting("investor_messages")}
+            />
+
+            <ToggleCard
+              title="Startup Updates"
+              description="Notify when startup status or marketplace activity changes."
+              enabled={settings.startup_updates}
+              onToggle={() => updateSetting("startup_updates")}
+            />
+
+            <ToggleCard
+              title="Marketing Updates"
+              description="Receive product announcements and Nexora updates."
+              enabled={settings.marketing_updates}
+              onToggle={() => updateSetting("marketing_updates")}
+            />
           </div>
+        </SettingsSection>
 
-          <div className="space-y-4">
-            <ToggleCard title="Email Notifications" description="Receive updates through email." enabled={settings.email_notifications} onToggle={() => updateSetting("email_notifications")} />
-            <ToggleCard title="Investor Messages" description="Receive notifications for new messages." enabled={settings.investor_messages} onToggle={() => updateSetting("investor_messages")} />
-            <ToggleCard title="Startup Updates" description="Notify when startup status changes." enabled={settings.startup_updates} onToggle={() => updateSetting("startup_updates")} />
-            <ToggleCard title="Marketing Updates" description="Receive product announcements." enabled={settings.marketing_updates} onToggle={() => updateSetting("marketing_updates")} />
-          </div>
-        </div>
+        <SettingsSection
+          icon={settings.dark_mode ? Moon : Sun}
+          title="Appearance"
+          description="Control visual preferences for your workspace."
+        >
+          <ToggleCard
+            title="Dark Mode"
+            description="Save dark mode preference locally. Theme wiring can use this flag."
+            enabled={settings.dark_mode}
+            onToggle={() => updateSetting("dark_mode")}
+          />
+        </SettingsSection>
 
-        <div className="card p-6">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-2xl bg-indigo-50 p-3 text-indigo-700">
-              {settings.dark_mode ? <Moon size={22} /> : <Sun size={22} />}
-            </div>
+        <SettingsSection
+          icon={Lock}
+          title="Privacy"
+          description="Manage profile visibility and public identity."
+        >
+          <ToggleCard
+            title="Public Profile"
+            description="Allow other Nexora users to view your public profile."
+            enabled={settings.public_profile}
+            onToggle={() => updateSetting("public_profile")}
+          />
+        </SettingsSection>
 
-            <div>
-              <h2 className="font-display text-2xl font-semibold">
-                Appearance
-              </h2>
-              <p className="text-sm text-slate-500">Personalize visual preferences.</p>
-            </div>
-          </div>
+        <SettingsSection
+          icon={UserCog}
+          title="Save Preferences"
+          description="Persist settings to local storage."
+        >
+          <Button
+            type="button"
+            onClick={handleSave}
+            className="bg-[#A7F36F] text-black hover:bg-white"
+          >
+            <Save size={17} />
+            Save Settings
+          </Button>
+        </SettingsSection>
 
-          <ToggleCard title="Dark Mode" description="Enable dark appearance (UI integration later)." enabled={settings.dark_mode} onToggle={() => updateSetting("dark_mode")} />
-        </div>
-
-        <div className="card p-6">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-2xl bg-emerald-50 p-3 text-emerald-700">
-              <Lock size={22} />
-            </div>
-
-            <div>
-              <h2 className="font-display text-2xl font-semibold">Privacy</h2>
-              <p className="text-sm text-slate-500">Manage profile visibility.</p>
-            </div>
-          </div>
-
-          <ToggleCard title="Public Profile" description="Allow others to view your public profile." enabled={settings.public_profile} onToggle={() => updateSetting("public_profile")} />
-        </div>
-
-        <div className="card border-rose-200 p-6">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="rounded-2xl bg-rose-50 p-3 text-rose-700">
-              <LogOut size={22} />
-            </div>
-
-            <div>
-              <h2 className="font-display text-2xl font-semibold text-rose-700">
-                Account Actions
-              </h2>
-              <p className="text-sm text-slate-500">Logout and account-related actions.</p>
-            </div>
-          </div>
-
+        <SettingsSection
+          icon={LogOut}
+          title="Account Actions"
+          description="End your current Nexora session."
+          danger
+        >
           <Button variant="danger" onClick={logout}>
             <LogOut size={17} />
             Logout
           </Button>
-        </div>
-      </section>
-
-      <div className="mt-6 flex flex-wrap gap-3">
-        <Button onClick={handleSave} className="bg-[#07120D] hover:bg-black">
-          <Save size={17} />
-          Save Settings
-        </Button>
+        </SettingsSection>
       </div>
     </AppLayout>
   );
 }
 
+function SettingsSection({
+  icon: Icon,
+  title,
+  description,
+  children,
+  danger = false,
+}) {
+  return (
+    <motion.section
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-80px" }}
+      transition={{ duration: 0.55, ease: "easeOut" }}
+      className={`rounded-[2rem] border bg-[var(--panel)] p-6 shadow-sm ${
+        danger ? "border-rose-500/25" : "border-[var(--border-soft)]"
+      }`}
+    >
+      <div className="mb-5 flex items-center gap-3">
+        <div
+          className={`grid h-11 w-11 place-items-center rounded-2xl ${
+            danger ? "bg-rose-500/10 text-rose-500" : "bg-[#A7F36F] text-black"
+          }`}
+        >
+          <Icon size={21} />
+        </div>
+
+        <div>
+          <h2
+            className={`font-display text-2xl font-black tracking-[-0.05em] ${
+              danger ? "text-rose-500" : "text-[var(--text-primary)]"
+            }`}
+          >
+            {title}
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)]">{description}</p>
+        </div>
+      </div>
+
+      {children}
+    </motion.section>
+  );
+}
+
 function ToggleCard({ title, description, enabled, onToggle }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-[22px] border border-slate-200 bg-slate-50 p-4">
+    <div className="flex items-center justify-between gap-4 rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-4">
       <div>
-        <h3 className="text-sm font-semibold">{title}</h3>
-        <p className="mt-1 text-xs leading-5 text-slate-500">{description}</p>
+        <h3 className="text-sm font-black text-[var(--text-primary)]">
+          {title}
+        </h3>
+        <p className="mt-1 text-xs leading-5 text-[var(--text-secondary)]">
+          {description}
+        </p>
       </div>
 
       <button
         type="button"
         onClick={onToggle}
-        className={`relative h-7 w-12 rounded-full transition ${
-          enabled ? "bg-emerald-600" : "bg-slate-300"
+        aria-pressed={enabled}
+        className={`relative h-7 w-12 shrink-0 rounded-full transition ${
+          enabled ? "bg-[#A7F36F]" : "bg-slate-400/40"
         }`}
       >
         <span
-          className={`absolute top-1 h-5 w-5 rounded-full bg-white transition ${
+          className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow-sm transition ${
             enabled ? "right-1" : "left-1"
           }`}
         />

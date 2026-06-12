@@ -1,16 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
+import {
+  motion,
+  AnimatePresence,
+  useScroll,
+  useTransform,
+} from "framer-motion";
 import {
   ArrowRight,
   BarChart3,
   CheckCircle2,
+  ChevronDown,
+  Globe,
   Handshake,
-  MessageCircle,
+  Menu,
   Rocket,
+  Shield,
   Sparkles,
   Target,
-  Users,
+  X,
   Zap,
 } from "lucide-react";
 
@@ -18,41 +26,47 @@ const navItems = [
   { label: "Platform", href: "#platform" },
   { label: "Workflow", href: "#workflow" },
   { label: "Investors", href: "#investors" },
-  { label: "Impact", href: "#impact" },
+  { label: "Launch", href: "#launch" },
 ];
 
 const features = [
   {
-    title: "AI Validation",
-    text: "Validate feasibility, demand, readiness, and market risk.",
+    title: "Idea Validation",
+    text: "Analyze feasibility, demand, budget, risk, and founder readiness from one raw business concept.",
     icon: Target,
+    stat: "5",
+    statLabel: "startup signals",
   },
   {
-    title: "Investor Reports",
-    text: "Generate budgets, revenue logic, pitch scripts, and action plans.",
+    title: "Investor Report",
+    text: "Generate a clean business summary with funding range, revenue logic, risks, and next actions.",
     icon: BarChart3,
+    stat: "1",
+    statLabel: "structured report",
   },
   {
-    title: "Smart Discovery",
-    text: "Publish concepts and connect with interested investors.",
+    title: "Smart Matching",
+    text: "Publish validated concepts so investors can discover founders by category, budget, risk, and location.",
     icon: Handshake,
+    stat: "2",
+    statLabel: "user roles",
   },
 ];
 
 const workflow = [
-  "Describe idea",
-  "Generate report",
-  "Review risks",
-  "Publish concept",
-  "Connect investor",
+  { step: "Describe", sub: "Founder enters the startup idea" },
+  { step: "Validate", sub: "AI scores business readiness" },
+  { step: "Improve", sub: "Founder reviews risks and gaps" },
+  { step: "Publish", sub: "Concept enters marketplace" },
+  { step: "Connect", sub: "Investor starts a conversation" },
 ];
 
-const investorSignals = [
+const signals = [
   "Feasibility score",
   "Risk level",
   "Funding range",
-  "Location fit",
   "Founder readiness",
+  "Category fit",
   "SDG 8 impact",
 ];
 
@@ -60,22 +74,39 @@ function fadeUp(delay = 0) {
   return {
     initial: { opacity: 0, y: 28 },
     whileInView: { opacity: 1, y: 0 },
-    viewport: { once: true, margin: "-80px" },
-    transition: { duration: 0.65, delay, ease: "easeOut" },
+    viewport: { once: true, margin: "-70px" },
+    transition: { duration: 0.65, delay, ease: [0.22, 1, 0.36, 1] },
   };
 }
 
 function HomePage() {
   const [mouse, setMouse] = useState({ x: 50, y: 20 });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const navigate = useNavigate();
+  const heroRef = useRef(null);
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+
+  const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    const onScroll = () => setScrolled(window.scrollY > 30);
+    window.addEventListener("scroll", onScroll);
+
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const scrollToHero = (event) => {
+  const scrollTo = (id) => (event) => {
     event.preventDefault();
-    document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" });
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+    setMenuOpen(false);
   };
 
   const handleMouseMove = (event) => {
@@ -86,328 +117,1155 @@ function HomePage() {
   };
 
   return (
-    <main
-      onMouseMove={handleMouseMove}
-      className="min-h-screen overflow-hidden bg-[#050806] text-white"
-    >
-      <div className="pointer-events-none fixed inset-0">
+    <main onMouseMove={handleMouseMove} className="nexora-root">
+      <style>{`
+        .nexora-root {
+          min-height: 100vh;
+          overflow-x: hidden;
+          background: var(--surface);
+          color: var(--text-primary);
+          font-family: var(--font-body);
+        }
+
+        .font-display {
+          font-family: var(--font-display);
+        }
+
+        .ambient {
+          pointer-events: none;
+          position: fixed;
+          inset: 0;
+          z-index: 0;
+        }
+
+        .ambient-orb1 {
+          position: absolute;
+          top: -220px;
+          left: 50%;
+          width: 720px;
+          height: 720px;
+          transform: translateX(-50%);
+          border-radius: 999px;
+          background: radial-gradient(circle, rgba(167, 243, 111, 0.22), transparent 70%);
+          filter: blur(72px);
+        }
+
+        .ambient-orb2 {
+          position: absolute;
+          right: -220px;
+          top: 32%;
+          width: 520px;
+          height: 520px;
+          border-radius: 999px;
+          background: radial-gradient(circle, rgba(16, 185, 129, 0.12), transparent 70%);
+          filter: blur(90px);
+        }
+
+        .ambient-cursor {
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(circle at var(--mx) var(--my), rgba(167, 243, 111, 0.12), transparent 28%);
+        }
+
+        .grid-overlay {
+          position: absolute;
+          inset: 0;
+          opacity: 0.12;
+          background-image:
+            linear-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+          background-size: 72px 72px;
+          mask-image: radial-gradient(circle at center, black 28%, transparent 78%);
+        }
+
+        .nav-wrap {
+          position: fixed;
+          top: 16px;
+          left: 50%;
+          z-index: 100;
+          width: min(1120px, calc(100% - 28px));
+          transform: translateX(-50%);
+        }
+
+        .nav-inner {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 14px;
+          padding: 10px 14px;
+          border: 1px solid var(--border-soft);
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--surface) 82%, transparent);
+          backdrop-filter: blur(24px);
+          transition: 0.3s ease;
+        }
+
+        .nav-inner.scrolled {
+          box-shadow: var(--shadow-soft);
+          background: color-mix(in srgb, var(--surface) 94%, transparent);
+        }
+
+        .logo-wrap {
+          display: inline-flex;
+          align-items: center;
+          gap: 10px;
+          color: var(--text-primary);
+          text-decoration: none;
+        }
+
+        .logo-icon {
+          width: 40px;
+          height: 40px;
+          display: grid;
+          place-items: center;
+          border-radius: 999px;
+          background: #A7F36F;
+          color: #050806;
+          transition: 0.25s ease;
+        }
+
+        .logo-wrap:hover .logo-icon {
+          transform: rotate(10deg) scale(1.04);
+        }
+
+        .logo-name {
+          display: block;
+          font-family: var(--font-display);
+          font-size: 18px;
+          font-weight: 800;
+          letter-spacing: -0.04em;
+        }
+
+        .logo-sub {
+          display: block;
+          margin-top: -2px;
+          font-size: 9px;
+          font-weight: 800;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+          color: var(--text-secondary);
+        }
+
+        .nav-links {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          padding: 4px;
+          border: 1px solid var(--border-soft);
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--panel-soft) 62%, transparent);
+        }
+
+        .nav-link {
+          padding: 8px 16px;
+          border-radius: 999px;
+          color: var(--text-secondary);
+          text-decoration: none;
+          font-size: 13px;
+          font-weight: 700;
+          transition: 0.2s ease;
+        }
+
+        .nav-link:hover {
+          color: var(--text-primary);
+          background: var(--panel);
+        }
+
+        .nav-actions {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+        }
+
+        .btn-ghost {
+          padding: 9px 16px;
+          border-radius: 999px;
+          color: var(--text-secondary);
+          text-decoration: none;
+          font-size: 13px;
+          font-weight: 800;
+          transition: 0.2s ease;
+        }
+
+        .btn-ghost:hover {
+          color: var(--text-primary);
+          background: var(--panel-soft);
+        }
+
+        .btn-primary,
+        .btn-primary-lg {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          border: 0;
+          border-radius: 999px;
+          background: #A7F36F;
+          color: #050806;
+          font-weight: 900;
+          cursor: pointer;
+          text-decoration: none;
+          transition: 0.25s ease;
+        }
+
+        .btn-primary {
+          padding: 10px 18px;
+          font-size: 13px;
+        }
+
+        .btn-primary-lg {
+          padding: 15px 28px;
+          font-size: 15px;
+        }
+
+        .btn-primary:hover,
+        .btn-primary-lg:hover {
+          transform: translateY(-2px);
+          background: #ffffff;
+          box-shadow: 0 18px 42px rgba(167, 243, 111, 0.26);
+        }
+
+        .btn-secondary-lg {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 15px 28px;
+          border: 1px solid var(--border-soft);
+          border-radius: 999px;
+          background: var(--panel);
+          color: var(--text-primary);
+          text-decoration: none;
+          font-size: 15px;
+          font-weight: 900;
+          transition: 0.25s ease;
+        }
+
+        .btn-secondary-lg:hover {
+          transform: translateY(-2px);
+          background: var(--panel-soft);
+        }
+
+        .hamburger {
+          display: none;
+          width: 40px;
+          height: 40px;
+          place-items: center;
+          border: 1px solid var(--border-soft);
+          border-radius: 999px;
+          background: var(--panel);
+          color: var(--text-primary);
+          cursor: pointer;
+        }
+
+        .mobile-menu {
+          position: fixed;
+          inset: 0;
+          z-index: 99;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          background: color-mix(in srgb, var(--surface) 96%, transparent);
+          backdrop-filter: blur(24px);
+        }
+
+        .mobile-close {
+          position: absolute;
+          top: 24px;
+          right: 24px;
+          width: 44px;
+          height: 44px;
+          display: grid;
+          place-items: center;
+          border: 1px solid var(--border-soft);
+          border-radius: 999px;
+          background: var(--panel);
+          color: var(--text-primary);
+        }
+
+        .mobile-link {
+          color: var(--text-primary);
+          text-decoration: none;
+          font-family: var(--font-display);
+          font-size: 34px;
+          font-weight: 900;
+          letter-spacing: -0.05em;
+        }
+
+        .hero-section {
+          position: relative;
+          z-index: 10;
+          min-height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 128px 24px 84px;
+          text-align: center;
+        }
+
+        .hero-content {
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .hero-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 26px;
+          padding: 8px 16px;
+          border: 1px solid rgba(16, 185, 129, 0.24);
+          border-radius: 999px;
+          background: rgba(16, 185, 129, 0.1);
+          color: #10b981;
+          font-size: 12px;
+          font-weight: 900;
+        }
+
+        .hero-title {
+          max-width: 900px;
+          font-family: var(--font-display);
+          font-size: clamp(46px, 8vw, 96px);
+          font-weight: 900;
+          line-height: 0.92;
+          letter-spacing: -0.075em;
+        }
+
+        .hero-title em {
+          font-style: normal;
+          color: #A7F36F;
+        }
+
+        .hero-sub {
+          max-width: 620px;
+          margin-top: 24px;
+          color: var(--text-secondary);
+          font-size: 16px;
+          line-height: 1.8;
+        }
+
+        .hero-cta {
+          display: flex;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 36px;
+        }
+
+        .hero-trust {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 18px;
+          margin-top: 54px;
+        }
+
+        .trust-item {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          color: var(--text-secondary);
+          font-size: 13px;
+          font-weight: 700;
+        }
+
+        .trust-item svg {
+          color: #10b981;
+        }
+
+        .scroll-hint {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 8px;
+          margin-top: 58px;
+          color: var(--text-secondary);
+          font-size: 10px;
+          font-weight: 900;
+          letter-spacing: 0.18em;
+          text-transform: uppercase;
+        }
+
+        .section {
+          position: relative;
+          z-index: 10;
+          padding: 92px 24px;
+        }
+
+        .container {
+          width: min(1120px, 100%);
+          margin: 0 auto;
+        }
+
+        .section-eyebrow {
+          margin-bottom: 14px;
+          color: #10b981;
+          font-size: 12px;
+          font-weight: 900;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+        }
+
+        .section-title {
+          max-width: 680px;
+          font-family: var(--font-display);
+          font-size: clamp(32px, 5vw, 56px);
+          font-weight: 900;
+          line-height: 1.02;
+          letter-spacing: -0.06em;
+        }
+
+        .section-title.center,
+        .section-sub.center {
+          text-align: center;
+          margin-inline: auto;
+        }
+
+        .section-sub {
+          max-width: 560px;
+          margin-top: 16px;
+          color: var(--text-secondary);
+          font-size: 15px;
+          line-height: 1.8;
+        }
+
+        .features-grid {
+          display: grid;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 16px;
+          margin-top: 52px;
+        }
+
+        .feature-card {
+          position: relative;
+          overflow: hidden;
+          padding: 30px;
+          border: 1px solid var(--border-soft);
+          border-radius: 28px;
+          background: color-mix(in srgb, var(--panel) 82%, transparent);
+          transition: 0.3s ease;
+        }
+
+        .feature-card:hover {
+          transform: translateY(-6px);
+          border-color: rgba(16, 185, 129, 0.26);
+          box-shadow: var(--shadow-soft);
+        }
+
+        .feature-icon {
+          width: 50px;
+          height: 50px;
+          display: grid;
+          place-items: center;
+          border-radius: 18px;
+          background: rgba(16, 185, 129, 0.12);
+          color: #10b981;
+        }
+
+        .feature-stat {
+          margin-top: 26px;
+          color: #A7F36F;
+          font-family: var(--font-display);
+          font-size: 42px;
+          font-weight: 900;
+          line-height: 1;
+          letter-spacing: -0.06em;
+        }
+
+        .feature-stat-label {
+          margin-top: 4px;
+          color: var(--text-secondary);
+          font-size: 11px;
+          font-weight: 900;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+        }
+
+        .feature-title {
+          margin-top: 24px;
+          font-family: var(--font-display);
+          font-size: 22px;
+          font-weight: 900;
+          letter-spacing: -0.04em;
+        }
+
+        .feature-text {
+          margin-top: 10px;
+          color: var(--text-secondary);
+          font-size: 14px;
+          line-height: 1.75;
+        }
+
+        .workflow-track {
+          position: relative;
+          display: grid;
+          grid-template-columns: repeat(5, 1fr);
+          gap: 12px;
+          margin-top: 52px;
+        }
+
+        .workflow-step {
+          padding: 22px 14px;
+          border: 1px solid var(--border-soft);
+          border-radius: 24px;
+          background: color-mix(in srgb, var(--panel) 74%, transparent);
+          text-align: center;
+          transition: 0.25s ease;
+        }
+
+        .workflow-step:hover {
+          transform: translateY(-5px);
+          background: var(--panel);
+        }
+
+        .workflow-num {
+          width: 44px;
+          height: 44px;
+          display: grid;
+          place-items: center;
+          margin: 0 auto 14px;
+          border-radius: 999px;
+          background: #A7F36F;
+          color: #050806;
+          font-family: var(--font-display);
+          font-weight: 900;
+        }
+
+        .workflow-name {
+          font-family: var(--font-display);
+          font-size: 16px;
+          font-weight: 900;
+        }
+
+        .workflow-sub {
+          margin-top: 6px;
+          color: var(--text-secondary);
+          font-size: 12px;
+          line-height: 1.55;
+        }
+
+        .investor-panel {
+          overflow: hidden;
+          border: 1px solid var(--border-soft);
+          border-radius: 36px;
+          background: color-mix(in srgb, var(--panel) 76%, transparent);
+        }
+
+        .investor-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .investor-left,
+        .investor-right {
+          padding: 48px;
+        }
+
+        .investor-left {
+          border-right: 1px solid var(--border-soft);
+        }
+
+        .signal-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          margin-top: 28px;
+        }
+
+        .signal-card {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 14px 16px;
+          border: 1px solid var(--border-soft);
+          border-radius: 999px;
+          background: var(--panel-soft);
+        }
+
+        .signal-dot {
+          width: 8px;
+          height: 8px;
+          flex-shrink: 0;
+          border-radius: 999px;
+          background: #A7F36F;
+        }
+
+        .signal-text {
+          color: var(--text-secondary);
+          font-size: 13px;
+          font-weight: 800;
+        }
+
+        .investor-visual {
+          padding: 24px;
+          border: 1px solid var(--border-soft);
+          border-radius: 28px;
+          background: var(--surface);
+        }
+
+        .score-ring-wrap {
+          display: flex;
+          justify-content: center;
+          margin-bottom: 22px;
+        }
+
+        .score-ring {
+          width: 130px;
+          height: 130px;
+          display: grid;
+          place-items: center;
+          border-radius: 999px;
+          background: conic-gradient(#A7F36F 0% 84%, rgba(148,163,184,0.18) 84% 100%);
+        }
+
+        .score-ring-inner {
+          width: 96px;
+          height: 96px;
+          display: grid;
+          place-items: center;
+          border-radius: 999px;
+          background: var(--panel);
+          text-align: center;
+        }
+
+        .score-num {
+          color: #A7F36F;
+          font-family: var(--font-display);
+          font-size: 30px;
+          font-weight: 900;
+        }
+
+        .score-sub {
+          margin-top: -18px;
+          color: var(--text-secondary);
+          font-size: 10px;
+          font-weight: 800;
+        }
+
+        .mock-row {
+          display: grid;
+          grid-template-columns: 120px 1fr 38px;
+          align-items: center;
+          gap: 12px;
+          padding: 11px 0;
+          border-bottom: 1px solid var(--border-soft);
+        }
+
+        .mock-row:last-child {
+          border-bottom: 0;
+        }
+
+        .mock-label {
+          color: var(--text-secondary);
+          font-size: 12px;
+          font-weight: 700;
+        }
+
+        .mock-bar-wrap {
+          height: 5px;
+          overflow: hidden;
+          border-radius: 99px;
+          background: rgba(148, 163, 184, 0.18);
+        }
+
+        .mock-bar {
+          height: 100%;
+          border-radius: inherit;
+          background: #A7F36F;
+        }
+
+        .mock-pct {
+          color: #10b981;
+          font-size: 11px;
+          font-weight: 900;
+          text-align: right;
+        }
+
+        .cta-section {
+          position: relative;
+          z-index: 10;
+          padding: 0 24px 96px;
+        }
+
+        .cta-card {
+          position: relative;
+          overflow: hidden;
+          max-width: 1120px;
+          margin: 0 auto;
+          padding: 72px 48px;
+          border-radius: 40px;
+          background: #A7F36F;
+          color: #050806;
+          text-align: center;
+        }
+
+        .cta-title {
+          max-width: 680px;
+          margin: 0 auto;
+          font-family: var(--font-display);
+          font-size: clamp(34px, 5vw, 60px);
+          font-weight: 900;
+          line-height: 0.98;
+          letter-spacing: -0.07em;
+        }
+
+        .cta-sub {
+          max-width: 580px;
+          margin: 18px auto 0;
+          color: rgba(5, 8, 6, 0.66);
+          font-size: 15px;
+          font-weight: 700;
+          line-height: 1.75;
+        }
+
+        .btn-dark {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin-top: 32px;
+          padding: 15px 28px;
+          border-radius: 999px;
+          background: #050806;
+          color: #A7F36F;
+          text-decoration: none;
+          font-size: 15px;
+          font-weight: 900;
+          transition: 0.25s ease;
+        }
+
+        .btn-dark:hover {
+          transform: translateY(-2px);
+          background: #ffffff;
+          color: #050806;
+        }
+
+        .footer {
+          position: relative;
+          z-index: 10;
+          padding: 48px 24px 32px;
+          border-top: 1px solid var(--border-soft);
+        }
+
+        .footer-inner {
+          max-width: 1120px;
+          margin: 0 auto;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 20px;
+          flex-wrap: wrap;
+        }
+
+        .footer-text {
+          color: var(--text-secondary);
+          font-size: 13px;
+          font-weight: 700;
+        }
+
+        @media (max-width: 960px) {
+          .nav-links,
+          .btn-ghost,
+          .nav-actions .btn-primary {
+            display: none;
+          }
+
+          .hamburger {
+            display: grid;
+          }
+
+          .features-grid,
+          .investor-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .investor-left {
+            border-right: 0;
+            border-bottom: 1px solid var(--border-soft);
+          }
+
+          .workflow-track {
+            grid-template-columns: 1fr 1fr;
+          }
+        }
+
+        @media (max-width: 620px) {
+          .hero-section {
+            padding-inline: 18px;
+          }
+
+          .hero-title {
+            font-size: clamp(42px, 15vw, 64px);
+          }
+
+          .hero-cta {
+            width: 100%;
+          }
+
+          .btn-primary-lg,
+          .btn-secondary-lg {
+            width: 100%;
+          }
+
+          .features-grid,
+          .workflow-track,
+          .signal-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .investor-left,
+          .investor-right {
+            padding: 28px;
+          }
+
+          .mock-row {
+            grid-template-columns: 1fr;
+            gap: 8px;
+          }
+
+          .cta-card {
+            padding: 52px 24px;
+            border-radius: 30px;
+          }
+
+          .footer-inner {
+            justify-content: center;
+            text-align: center;
+          }
+        }
+      `}</style>
+
+      <div
+        className="ambient"
+        style={{ "--mx": `${mouse.x}%`, "--my": `${mouse.y}%` }}
+      >
         <motion.div
-          animate={{ scale: [1, 1.12, 1], opacity: [0.45, 0.82, 0.45] }}
-          transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute -top-56 left-1/2 h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-[#A7F36F]/20 blur-[145px]"
+          className="ambient-orb1"
+          animate={{ scale: [1, 1.12, 1], opacity: [0.75, 1, 0.75] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
         />
-
         <motion.div
-          animate={{ x: [0, 48, 0], y: [0, -30, 0] }}
-          transition={{ duration: 13, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute right-[-12rem] top-1/3 h-[30rem] w-[30rem] rounded-full bg-emerald-500/10 blur-[135px]"
+          className="ambient-orb2"
+          animate={{ x: [0, 38, 0], y: [0, -24, 0] }}
+          transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
         />
-
-        <div
-          className="absolute inset-0 opacity-60"
-          style={{
-            background: `radial-gradient(circle at ${mouse.x}% ${mouse.y}%, rgba(167,243,111,0.12), transparent 25%)`,
-          }}
-        />
-
-        <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgba(5,8,6,0.02),#050806_88%)]" />
+        <div className="grid-overlay" />
+        <div className="ambient-cursor" />
       </div>
 
-      <nav className="fixed left-1/2 top-5 z-50 w-[min(1060px,calc(100%-32px))] -translate-x-1/2">
-        <motion.div
-          initial={{ opacity: 0, y: -22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, ease: "easeOut" }}
-          className="rounded-[1.6rem] border border-white/10 bg-white/[0.045] p-1.5 shadow-2xl shadow-black/30 backdrop-blur-2xl"
-        >
-          <div className="flex items-center justify-between rounded-[1.25rem] border border-white/10 bg-[#07120D]/90 px-4 py-2.5">
-            <a
-              href="#hero"
-              onClick={scrollToHero}
-              className="group flex items-center gap-2.5"
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            className="mobile-menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
+            <button className="mobile-close" onClick={() => setMenuOpen(false)}>
+              <X size={20} />
+            </button>
+
+            {navItems.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="mobile-link"
+                onClick={scrollTo(item.href.slice(1))}
+              >
+                {item.label}
+              </a>
+            ))}
+
+            <button
+              className="btn-primary-lg"
+              style={{ marginTop: 22 }}
+              onClick={() => {
+                setMenuOpen(false);
+                navigate("/register");
+              }}
             >
-              <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#A7F36F] text-black transition group-hover:rotate-12 group-hover:scale-105">
-                <Sparkles size={17} />
-              </span>
+              Get Started <ArrowRight size={17} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-              <div className="leading-none">
-                <span className="block font-display text-lg font-semibold tracking-tight">
-                  Nexora
-                </span>
-                <span className="hidden text-[10px] font-semibold uppercase tracking-[0.22em] text-white/35 sm:block">
-                  Startup Intelligence
-                </span>
-              </div>
-            </a>
-
-            <div className="hidden items-center rounded-full border border-white/10 bg-white/[0.04] p-1 md:flex">
-              {navItems.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  className="rounded-full px-4 py-2 text-sm font-semibold text-white/52 transition hover:bg-white/[0.08] hover:text-white"
-                >
-                  {item.label}
-                </a>
-              ))}
+      <nav className="nav-wrap">
+        <motion.div
+          initial={{ opacity: 0, y: -18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6 }}
+          className={`nav-inner${scrolled ? " scrolled" : ""}`}
+        >
+          <a href="#hero" className="logo-wrap" onClick={scrollTo("hero")}>
+            <div className="logo-icon">
+              <Sparkles size={17} />
             </div>
-
-            <div className="flex items-center gap-2">
-              <Link
-                to="/login"
-                className="hidden rounded-full px-4 py-2 text-sm font-semibold text-white/60 transition hover:bg-white/[0.06] hover:text-white sm:block"
-              >
-                Login
-              </Link>
-
-              <button
-                onClick={() => navigate("/register")}
-                className="group inline-flex items-center gap-2 rounded-full bg-[#A7F36F] px-5 py-2.5 text-sm font-bold text-black transition hover:-translate-y-0.5 hover:bg-white"
-              >
-                Get Started
-                <ArrowRight
-                  size={15}
-                  className="transition group-hover:translate-x-0.5"
-                />
-              </button>
+            <div>
+              <span className="logo-name">Nexora</span>
+              <span className="logo-sub">Startup Intelligence</span>
             </div>
+          </a>
+
+          <div className="nav-links">
+            {navItems.map((item) => (
+              <a key={item.label} href={item.href} className="nav-link">
+                {item.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="nav-actions">
+            <Link to="/login" className="btn-ghost">
+              Login
+            </Link>
+            <button
+              className="btn-primary"
+              onClick={() => navigate("/register")}
+            >
+              Get Started <ArrowRight size={14} />
+            </button>
+            <button className="hamburger" onClick={() => setMenuOpen(true)}>
+              <Menu size={20} />
+            </button>
           </div>
         </motion.div>
       </nav>
 
-      <section
-        id="hero"
-        className="relative z-10 flex min-h-[92vh] items-center px-5 pb-16 pt-28"
-      >
-        <div className="mx-auto flex max-w-6xl items-center gap-12 lg:flex-cols-[1fr_0.78fr]">
-          <div className="text-center lg:text-left">
-            <motion.div
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65 }}
-              className="mb-6 inline-flex items-center gap-2 rounded-full border border-[#A7F36F]/25 bg-[#A7F36F]/10 px-4 py-2 text-sm font-semibold text-[#D6FFB8]"
-            >
-              <Zap size={15} />
-              AI-powered startup validation
-            </motion.div>
-
-            <motion.h1
-              initial={{ opacity: 0, y: 34 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.08 }}
-              className="max-w-4xl font-display text-5xl font-semibold leading-[0.98] tracking-[-0.06em] sm:text-7xl lg:text-[5.25rem]"
-            >
-              Build startup ideas{" "}
-              <span className="bg-gradient-to-r from-[#A7F36F] via-white to-emerald-300 bg-clip-text text-transparent">
-                investors trust.
-              </span>
-            </motion.h1>
-
-            <motion.p
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.18 }}
-              className="mx-auto mt-6 max-w-2xl text-sm leading-7 text-white/58 sm:text-base lg:mx-0"
-            >
-              Nexora transforms rough business ideas into investor-ready startup
-              reports with feasibility scores, budget plans, risk analysis, SDG
-              impact, and founder-investor messaging.
-            </motion.p>
-
-            <motion.div
-              initial={{ opacity: 0, y: 22 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.28 }}
-              className="mt-8 flex flex-col items-center gap-3 sm:flex-row lg:justify-start"
-            >
-              <button
-                onClick={() => navigate("/register")}
-                className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#A7F36F] px-6 py-3 text-sm font-bold text-black transition hover:-translate-y-1 hover:bg-white"
-              >
-                Analyze Startup
-                <ArrowRight
-                  size={17}
-                  className="transition group-hover:translate-x-1"
-                />
-              </button>
-
-              <Link
-                to="/login"
-                className="inline-flex items-center justify-center rounded-full border border-white/12 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:-translate-y-1 hover:bg-white/10"
-              >
-                Founder Login
-              </Link>
-            </motion.div>
-          </div>
-        </div>
-      </section>
-
-      <section id="platform" className="relative z-10 px-5 py-16">
-        <div className="mx-auto max-w-6xl">
+      <section id="hero" className="hero-section" ref={heroRef}>
+        <motion.div
+          style={{ y: heroY, opacity: heroOpacity }}
+          className="hero-content"
+        >
           <motion.div
-            {...fadeUp()}
-            className="mx-auto mb-10 max-w-2xl text-center"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="hero-badge"
           >
-            <p className="font-semibold text-[#A7F36F]">Startup Intelligence</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">
-              Everything needed to move from idea to evidence.
-            </h2>
+            <Zap size={13} /> AI-powered validation for early founders
           </motion.div>
 
-          <div className="grid gap-4 md:grid-cols-3">
-            {features.map(({ title, text, icon: Icon }, index) => (
-              <motion.div
-                key={title}
-                {...fadeUp(index * 0.08)}
-                whileHover={{ y: -8, scale: 1.015 }}
-                className="section-card p-6"
-              >
-                <Icon className="text-[#A7F36F]" size={26} />
-                <h3 className="mt-7 font-display text-2xl font-semibold">
-                  {title}
-                </h3>
-                <p className="mt-3 text-sm leading-7 text-white/50">{text}</p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
+          <motion.h1
+            initial={{ opacity: 0, y: 34 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.85, delay: 0.08 }}
+            className="hero-title"
+          >
+            Turn raw ideas into <em>investor-ready concepts.</em>
+          </motion.h1>
 
-      <section id="workflow" className="relative z-10 px-5 py-16">
-        <div className="mx-auto max-w-6xl">
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.18 }}
+            className="hero-sub"
+          >
+            Nexora helps entrepreneurs validate startup ideas, understand risks,
+            estimate funding needs, publish concepts, and connect with
+            investors.
+          </motion.p>
+
           <motion.div
-            {...fadeUp()}
-            className="mx-auto mb-10 max-w-2xl text-center"
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.65, delay: 0.28 }}
+            className="hero-cta"
           >
-            <p className="font-semibold text-[#A7F36F]">Workflow</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">
-              From idea to investor conversation.
-            </h2>
-          </motion.div>
-
-          <div className="grid gap-3 md:grid-cols-5">
-            {workflow.map((step, index) => (
-              <motion.div
-                key={step}
-                {...fadeUp(index * 0.06)}
-                whileHover={{ y: -5 }}
-                className="rounded-2xl border border-white/10 bg-white/[0.045] p-4 text-center"
-              >
-                <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#A7F36F] text-sm font-bold text-black">
-                  {index + 1}
-                </span>
-                <p className="mt-4 text-sm font-semibold text-white/75">
-                  {step}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="investors" className="relative z-10 px-5 py-16">
-        <div className="mx-auto grid max-w-6xl gap-6 rounded-[2.25rem] border border-white/10 bg-white/[0.045] p-6 md:p-9 lg:grid-cols-[0.9fr_1fr] lg:items-center">
-          <motion.div {...fadeUp()}>
-            <p className="font-semibold text-[#A7F36F]">For Investors</p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">
-              Discover startups with clearer signals.
-            </h2>
-            <p className="mt-5 max-w-xl text-sm leading-7 text-white/55">
-              Review AI reports, risk level, funding needs, category, location,
-              and founder readiness before starting a conversation.
-            </p>
-          </motion.div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              "Feasibility score",
-              "Risk level",
-              "Funding range",
-              "Founder readiness",
-              "Location fit",
-              "SDG alignment",
-            ].map((signal, index) => (
-              <motion.div
-                key={signal}
-                {...fadeUp(index * 0.05)}
-                whileHover={{ x: 4 }}
-                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-black/25 p-4"
-              >
-                <CheckCircle2 className="text-[#A7F36F]" size={17} />
-                <span className="text-sm text-white/58">{signal}</span>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="impact" className="relative z-10 px-5 py-16">
-        <motion.div {...fadeUp()}>
-          <div className="mx-auto max-w-6xl rounded-[2.25rem] bg-[#A7F36F] p-7 text-center text-black md:p-12">
-            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-black text-[#A7F36F]">
-              <Rocket size={26} />
-            </div>
-
-            <h2 className="mx-auto max-w-3xl font-display text-3xl font-semibold tracking-[-0.05em] sm:text-5xl">
-              Ready to build your next startup?
-            </h2>
-
-            <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-black/65">
-              Analyze your idea, understand risks, publish your concept, and
-              connect with investors faster.
-            </p>
-
-            <Link
-              to="/register"
-              className="mt-7 inline-flex items-center gap-2 rounded-full bg-black px-7 py-3 text-sm font-bold text-[#A7F36F] transition hover:-translate-y-1 hover:bg-white hover:text-black"
+            <button
+              className="btn-primary-lg"
+              onClick={() => navigate("/register")}
             >
-              Get Started
-              <ArrowRight size={17} />
+              Analyze your idea <ArrowRight size={17} />
+            </button>
+            <Link to="/login" className="btn-secondary-lg">
+              Founder login
             </Link>
+          </motion.div>
+
+          <div className="hero-trust">
+            {[
+              { icon: CheckCircle2, text: "Built for hackathon MVP" },
+              { icon: Shield, text: "Founder-first validation" },
+              { icon: Globe, text: "SDG 8 aligned" },
+            ].map(({ icon: Icon, text }) => (
+              <div className="trust-item" key={text}>
+                <Icon size={15} /> {text}
+              </div>
+            ))}
+          </div>
+
+          <div className="scroll-hint">
+            <span>Explore platform</span>
+            <motion.div
+              animate={{ y: [0, 6, 0] }}
+              transition={{ duration: 1.6, repeat: Infinity }}
+            >
+              <ChevronDown size={16} />
+            </motion.div>
           </div>
         </motion.div>
       </section>
 
-      <footer className="relative z-10 border-t border-white/10 px-5 py-10">
-        <div className="mx-auto grid max-w-6xl gap-8 md:grid-cols-[1fr_1fr]">
-          <div>
-            <a
-              href="#hero"
-              onClick={scrollToHero}
-              className="flex items-center gap-2"
-            >
-              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#A7F36F] text-black">
-                <Sparkles size={17} />
-              </span>
-              <span className="font-display text-lg font-semibold">Nexora</span>
-            </a>
-
-            <p className="mt-4 max-w-sm text-sm leading-7 text-white/42">
-              AI-powered startup validation and investor discovery platform.
+      <section id="platform" className="section">
+        <div className="container">
+          <motion.div {...fadeUp()}>
+            <div className="section-eyebrow">Platform</div>
+            <h2 className="section-title center">
+              Everything needed before the first investor conversation.
+            </h2>
+            <p className="section-sub center">
+              Nexora is not just a chatbot. It is a structured startup
+              validation platform for founders and investors.
             </p>
-          </div>
+          </motion.div>
 
-          <div className="grid grid-cols-2 gap-6 text-sm md:grid-cols-3">
-            {[
-              ["Platform", ["Analyzer", "Reports", "Marketplace"]],
-              ["Users", ["Founders", "Investors", "Mentors"]],
-              ["Project", ["Team BugZero", "SDG 8", "Hackathon MVP"]],
-            ].map(([title, links]) => (
-              <div key={title}>
-                <p className="font-semibold text-white">{title}</p>
-                <div className="mt-4 space-y-3 text-white/42">
-                  {links.map((item) => (
-                    <p key={item}>{item}</p>
-                  ))}
-                </div>
-              </div>
+          <div className="features-grid">
+            {features.map(
+              ({ title, text, icon: Icon, stat, statLabel }, index) => (
+                <motion.div
+                  key={title}
+                  {...fadeUp(index * 0.08)}
+                  className="feature-card"
+                >
+                  <div className="feature-icon">
+                    <Icon size={22} />
+                  </div>
+                  <div className="feature-stat">{stat}</div>
+                  <div className="feature-stat-label">{statLabel}</div>
+                  <div className="feature-title">{title}</div>
+                  <div className="feature-text">{text}</div>
+                </motion.div>
+              ),
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section id="workflow" className="section" style={{ paddingTop: 24 }}>
+        <div className="container">
+          <motion.div {...fadeUp()}>
+            <div className="section-eyebrow">Workflow</div>
+            <h2 className="section-title center">
+              A clear path from idea to investor discovery.
+            </h2>
+          </motion.div>
+
+          <div className="workflow-track">
+            {workflow.map(({ step, sub }, index) => (
+              <motion.div
+                key={step}
+                {...fadeUp(index * 0.06)}
+                className="workflow-step"
+              >
+                <div className="workflow-num">{index + 1}</div>
+                <div className="workflow-name">{step}</div>
+                <div className="workflow-sub">{sub}</div>
+              </motion.div>
             ))}
           </div>
         </div>
+      </section>
 
-        <div className="mx-auto mt-10 flex max-w-6xl flex-col justify-between gap-3 border-t border-white/10 pt-6 text-sm text-white/35 md:flex-row">
-          <p>© {new Date().getFullYear()} Nexora. Team BugZero.</p>
-          <p>Where ideas meet investors.</p>
+      <section id="investors" className="section" style={{ paddingTop: 24 }}>
+        <div className="container">
+          <div className="investor-panel">
+            <div className="investor-grid">
+              <motion.div {...fadeUp()} className="investor-left">
+                <div className="section-eyebrow">Investors</div>
+                <h2 className="section-title">
+                  Discover concepts with real signals.
+                </h2>
+                <p className="section-sub">
+                  Investors can evaluate early-stage ideas using AI-generated
+                  feasibility, risk, funding, location, and founder-readiness
+                  indicators.
+                </p>
+
+                <div className="signal-grid">
+                  {signals.map((signal, index) => (
+                    <motion.div
+                      key={signal}
+                      {...fadeUp(index * 0.04)}
+                      className="signal-card"
+                    >
+                      <div className="signal-dot" />
+                      <span className="signal-text">{signal}</span>
+                    </motion.div>
+                  ))}
+                </div>
+              </motion.div>
+
+              <motion.div {...fadeUp(0.08)} className="investor-right">
+                <div className="investor-visual">
+                  <div className="score-ring-wrap">
+                    <div className="score-ring">
+                      <div className="score-ring-inner">
+                        <div className="score-num">84</div>
+                        <div className="score-sub">readiness</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {[
+                    { label: "Feasibility", val: 84 },
+                    { label: "Demand", val: 78 },
+                    { label: "Risk control", val: 68 },
+                    { label: "Investor fit", val: 82 },
+                  ].map(({ label, val }) => (
+                    <div className="mock-row" key={label}>
+                      <div className="mock-label">{label}</div>
+                      <div className="mock-bar-wrap">
+                        <motion.div
+                          className="mock-bar"
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${val}%` }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 1.1 }}
+                        />
+                      </div>
+                      <div className="mock-pct">{val}%</div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div id="launch" className="cta-section">
+        <motion.div {...fadeUp()}>
+          <div className="cta-card">
+            <Rocket size={32} style={{ marginBottom: 22 }} />
+            <h2 className="cta-title">Validate before you pitch.</h2>
+            <p className="cta-sub">
+              Build a stronger founder story with feasibility scores, risk
+              analysis, funding logic, and investor-ready concept reports.
+            </p>
+            <Link to="/register" className="btn-dark">
+              Start Nexora <ArrowRight size={17} />
+            </Link>
+          </div>
+        </motion.div>
+      </div>
+
+      <footer className="footer">
+        <div className="footer-inner">
+          <a href="#hero" className="logo-wrap" onClick={scrollTo("hero")}>
+            <div className="logo-icon">
+              <Sparkles size={17} />
+            </div>
+            <span className="logo-name">Nexora</span>
+          </a>
+
+          <p className="footer-text">
+            © {new Date().getFullYear()} Nexora · Team BugZero
+          </p>
+
+          <p className="footer-text">Where ideas meet investors.</p>
         </div>
       </footer>
     </main>

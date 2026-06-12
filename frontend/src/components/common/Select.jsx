@@ -8,37 +8,56 @@ function Select({ label, error, children, className = "", helper, ...props }) {
       className="block"
     >
       {label && (
-        <span className="mb-2 block text-sm font-semibold text-slate-800">
+        <span className="mb-2 block text-sm font-black text-[var(--text-primary)]">
           {label}
         </span>
       )}
 
       <motion.select
         whileFocus={{ scale: 1.01 }}
-        className={`input-base bg-white shadow-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${
-          error
-            ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/10"
-            : "focus:border-emerald-500 focus:ring-emerald-500/10"
-        } ${className}`}
-        aria-invalid={!!error}
+        aria-invalid={Boolean(error)}
+        className={`
+          h-12
+          w-full
+          appearance-none
+          rounded-2xl
+          border
+          bg-[var(--panel)]
+          px-4
+          text-sm
+          font-medium
+          text-[var(--text-primary)]
+          shadow-sm
+          outline-none
+          transition
+          focus:ring-4
+          ${
+            error
+              ? "border-rose-500 focus:border-rose-500 focus:ring-rose-500/10"
+              : "border-[var(--border-soft)] focus:border-emerald-500 focus:ring-emerald-500/10"
+          }
+          ${className}
+        `}
         {...props}
       >
         {children}
       </motion.select>
 
-      {helper && !error && (
-        <p className="mt-2 text-xs text-slate-500">{helper}</p>
+      {!error && helper && (
+        <p className="mt-2 text-xs font-medium text-[var(--text-secondary)]">
+          {helper}
+        </p>
       )}
 
-      {error ? (
+      {error && (
         <motion.p
           initial={{ opacity: 0, y: -2 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mt-2 text-xs font-semibold text-rose-600"
+          className="mt-2 text-xs font-bold text-rose-500"
         >
           {error}
         </motion.p>
-      ) : null}
+      )}
     </motion.label>
   );
 }

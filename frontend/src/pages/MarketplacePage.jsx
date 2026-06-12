@@ -1,16 +1,10 @@
-import {
-  ArrowRight,
-  Eye,
-  Filter,
-  Search,
-  SlidersHorizontal,
-} from "lucide-react";
+import { ArrowRight, MessageCircle, Search } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
+import { motion } from "framer-motion";
 
 import AppLayout from "../components/common/AppLayout";
 import Badge from "../components/common/Badge";
-import Button from "../components/common/Button";
 import Input from "../components/common/Input";
 import Select from "../components/common/Select";
 import { getMarketplaceStartups } from "../services/startupService";
@@ -21,6 +15,39 @@ function riskVariant(risk) {
   return "warning";
 }
 
+function formatMoney(value) {
+  const amount = Number(value || 0);
+
+  if (amount >= 100000) return `NPR ${(amount / 100000).toFixed(1)}L`;
+  if (amount >= 1000) return `NPR ${(amount / 1000).toFixed(0)}K`;
+
+  return `NPR ${amount.toLocaleString()}`;
+}
+
+function SignalBox({ label, value, accent = false }) {
+  return (
+    <div
+      className={`rounded-[1.25rem] border p-4 ${
+        accent
+          ? "border-[#A7F36F]/40 bg-[#A7F36F]/12"
+          : "border-[var(--border-soft)] bg-[var(--panel-soft)]"
+      }`}
+    >
+      <p
+        className={`text-xs font-black uppercase tracking-wide ${
+          accent ? "text-emerald-500" : "text-[var(--text-secondary)]"
+        }`}
+      >
+        {label}
+      </p>
+
+      <p className="mt-1 font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
+        {value}
+      </p>
+    </div>
+  );
+}
+
 function MarketplacePage() {
   const [startups, setStartups] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,8 +56,7 @@ function MarketplacePage() {
   const [filters, setFilters] = useState({
     search: "",
     category: "all",
-    risk: "all",
-    minScore: "0",
+    sort: "newest",
   });
 
   useEffect(() => {
@@ -48,87 +74,87 @@ function MarketplacePage() {
     loadStartups();
   }, []);
 
+  const categories = useMemo(() => {
+    return [
+      ...new Set(startups.map((startup) => startup.category).filter(Boolean)),
+    ];
+  }, [startups]);
+
   const filteredConcepts = useMemo(() => {
-    return startups.filter((startup) => {
-      const query = filters.search.toLowerCase();
+    const query = filters.search.trim().toLowerCase();
+
+    const filtered = startups.filter((startup) => {
+      const name = startup.name?.toLowerCase() || "";
+      const summary = startup.pitch_summary?.toLowerCase() || "";
+      const problem = startup.problem?.toLowerCase() || "";
 
       const searchMatch =
-        startup.name.toLowerCase().includes(query) ||
-        startup.pitch_summary?.toLowerCase().includes(query) ||
-        startup.solution?.toLowerCase().includes(query);
+        !query ||
+        name.includes(query) ||
+        summary.includes(query) ||
+        problem.includes(query);
 
       const categoryMatch =
         filters.category === "all" || startup.category === filters.category;
 
-      const riskMatch =
-        filters.risk === "all" || startup.risk_level === filters.risk;
+      return searchMatch && categoryMatch;
+    });
 
-      const scoreMatch =
-        Number(startup.feasibility_score) >= Number(filters.minScore);
+    return [...filtered].sort((a, b) => {
+      if (filters.sort === "highest_score") {
+        return (
+          Number(b.feasibility_score || 0) - Number(a.feasibility_score || 0)
+        );
+      }
 
-      return searchMatch && categoryMatch && riskMatch && scoreMatch;
+      if (filters.sort === "lowest_risk") {
+        const riskOrder = { low: 1, medium: 2, high: 3 };
+        return (
+          (riskOrder[a.risk_level] || 99) - (riskOrder[b.risk_level] || 99)
+        );
+      }
+
+      return Number(b.id || 0) - Number(a.id || 0);
     });
   }, [startups, filters]);
-
-  const categories = [...new Set(startups.map((startup) => startup.category))];
 
   return (
     <AppLayout
       title="Marketplace"
-      description="Browse published startup opportunities and review investment fit."
+      description="Discover startup teasers and start founder conversations."
     >
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8 soft-shadow">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
+      <motion.section
+        initial={{ opacity: 0, y: 26 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: "easeOut" }}
+        className="relative overflow-hidden rounded-[2.5rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm sm:p-8"
+      >
+        <div className="pointer-events-none absolute right-[-7rem] top-[-7rem] h-72 w-72 rounded-full bg-[#A7F36F]/20 blur-[110px]" />
 
-        <div className="relative z-10 grid gap-8 xl:grid-cols-[1fr_0.42fr] xl:items-center">
-          <div>
-            <Badge variant="success">Investor Marketplace</Badge>
+        <div className="relative">
+          <Badge variant="success">Investor Marketplace</Badge>
 
-            <h2 className="mt-5 max-w-4xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Discover startup opportunities with useful signals.
-            </h2>
+          <h1 className="mt-5 max-w-4xl font-display text-4xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)] sm:text-5xl">
+            Explore startup opportunities.
+          </h1>
 
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-white/58">
-              Filter published concepts by category, risk level, feasibility
-              score, funding need, and market fit.
-            </p>
-          </div>
-
-          <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur soft-shadow">
-            <Filter size={24} className="text-[#A7F36F]" />
-            <h3 className="mt-5 font-display text-2xl font-semibold">
-              Deal flow filters
-            </h3>
-            <p className="mt-3 text-sm leading-7 text-white/55">
-              Start with readiness score, then inspect funding need and risk.
-            </p>
-          </div>
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
+            See concise public teasers, review investor signals, then open
+            details or chat when a startup matches your thesis.
+          </p>
         </div>
-      </section>
+      </motion.section>
 
-      <section className="mt-6 rounded-[30px] border border-slate-200 bg-white p-5 shadow-sm soft-shadow">
-        <div className="mb-5 flex items-center gap-3">
-          <div className="rounded-2xl bg-[#07120D] p-3 text-[#A7F36F]">
-            <SlidersHorizontal size={20} />
-          </div>
-          <div>
-            <h2 className="font-display text-2xl font-semibold">
-              Filter opportunities
-            </h2>
-            <p className="text-sm text-slate-500">
-              Narrow the marketplace to relevant startup concepts.
-            </p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+      <section className="mt-6 rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-5 shadow-sm">
+        <div className="grid gap-4 lg:grid-cols-[1fr_220px]">
           <div className="relative">
             <Search
               size={17}
-              className="absolute left-3 top-9.5 text-slate-400"
+              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
             />
+
             <Input
-              label="Search"
+              label=""
               value={filters.search}
               onChange={(event) =>
                 setFilters((current) => ({
@@ -136,153 +162,169 @@ function MarketplacePage() {
                   search: event.target.value,
                 }))
               }
-              placeholder="Search startup name, summary, or solution..."
-              className="pl-10"
+              placeholder="Search by startup, category, or problem..."
+              className="pl-11"
             />
           </div>
 
           <Select
-            label="Category"
-            value={filters.category}
+            label=""
+            value={filters.sort}
             onChange={(event) =>
               setFilters((current) => ({
                 ...current,
-                category: event.target.value,
+                sort: event.target.value,
               }))
             }
           >
-            <option value="all">All categories</option>
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
+            <option value="newest">Newest</option>
+            <option value="highest_score">Highest Score</option>
+            <option value="lowest_risk">Lowest Risk</option>
           </Select>
+        </div>
 
-          <Select
-            label="Risk"
-            value={filters.risk}
-            onChange={(event) =>
-              setFilters((current) => ({
-                ...current,
-                risk: event.target.value,
-              }))
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              setFilters((current) => ({ ...current, category: "all" }))
             }
+            className={`rounded-full border px-4 py-2 text-sm font-black transition ${
+              filters.category === "all"
+                ? "border-[#A7F36F] bg-[#A7F36F] text-black"
+                : "border-[var(--border-soft)] bg-[var(--panel-soft)] text-[var(--text-secondary)] hover:bg-[var(--panel)]"
+            }`}
           >
-            <option value="all">All risk levels</option>
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-          </Select>
+            All
+          </button>
 
-          <Input
-            label="Minimum Score"
-            type="number"
-            value={filters.minScore}
-            onChange={(event) =>
-              setFilters((current) => ({
-                ...current,
-                minScore: event.target.value,
-              }))
-            }
-          />
+          {categories.map((category) => (
+            <button
+              key={category}
+              type="button"
+              onClick={() =>
+                setFilters((current) => ({ ...current, category }))
+              }
+              className={`rounded-full border px-4 py-2 text-sm font-black transition ${
+                filters.category === category
+                  ? "border-[#A7F36F] bg-[#A7F36F] text-black"
+                  : "border-[var(--border-soft)] bg-[var(--panel-soft)] text-[var(--text-secondary)] hover:bg-[var(--panel)]"
+              }`}
+            >
+              {category}
+            </button>
+          ))}
         </div>
       </section>
 
-      {error ? (
-        <div className="mt-6 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600">
+      {error && (
+        <div className="mt-6 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-500">
           {error}
         </div>
-      ) : null}
+      )}
 
       {loading ? (
-        <section className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <section className="mt-6 space-y-4">
           {[1, 2, 3].map((item) => (
             <div
               key={item}
-              className="h-96 animate-pulse rounded-[30px] border border-slate-200 bg-white p-6"
+              className="h-72 animate-pulse rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)]"
             />
           ))}
         </section>
       ) : filteredConcepts.length === 0 ? (
-        <section className="mt-6 rounded-[34px] border border-slate-200 bg-white p-10 text-center shadow-sm">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-[#07120D] text-[#A7F36F]">
+        <motion.section
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mt-6 rounded-[2.5rem] border border-[var(--border-soft)] bg-[var(--panel)] p-10 text-center shadow-sm"
+        >
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-3xl bg-[#A7F36F] text-black">
             <Search size={28} />
           </div>
 
-          <h2 className="mt-5 font-display text-3xl font-semibold">
+          <h2 className="mt-5 font-display text-3xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
             No startups found
           </h2>
 
-          <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-slate-500">
-            Try adjusting filters or ask entrepreneurs to publish concepts.
+          <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[var(--text-secondary)]">
+            Try a different search, category, or sorting option.
           </p>
-        </section>
+        </motion.section>
       ) : (
-        <section className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filteredConcepts.map((startup) => (
-            <article key={startup.id} className="card overflow-hidden">
-              <div className="bg-[#07120D] p-5 text-white">
-                <div className="flex items-start justify-between gap-4">
-                  <Badge variant="success">{startup.category}</Badge>
-                  <Badge variant={riskVariant(startup.risk_level)}>
-                    {startup.risk_level?.toUpperCase()}
-                  </Badge>
+        <section className="mt-6 space-y-4">
+          {filteredConcepts.map((startup, index) => (
+            <motion.article
+              key={startup.id}
+              initial={{ opacity: 0, y: 22 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: index * 0.04 }}
+              className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]"
+            >
+              <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
+                <div>
+                  <div className="flex flex-wrap gap-2">
+                    <Badge variant="info">
+                      {startup.category || "Startup"}
+                    </Badge>
+                    <Badge variant={riskVariant(startup.risk_level)}>
+                      {(startup.risk_level || "medium").toUpperCase()} Risk
+                    </Badge>
+                    <Badge variant="neutral">{startup.stage || "Early"}</Badge>
+                  </div>
+
+                  <h2 className="mt-5 font-display text-3xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)]">
+                    {startup.name}
+                  </h2>
+
+                  <p className="mt-3 line-clamp-2 max-w-4xl text-sm leading-7 text-[var(--text-secondary)]">
+                    {startup.pitch_summary ||
+                      startup.problem ||
+                      "Founder has not added a public teaser yet."}
+                  </p>
                 </div>
 
-                <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight">
-                  {startup.name}
-                </h2>
+                <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                  <Link to={`/investor/startups/${startup.id}`}>
+                    <button className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--panel-soft)] px-4 py-2 text-sm font-black text-[var(--text-primary)] transition hover:bg-[var(--panel)]">
+                      Details
+                      <ArrowRight size={15} />
+                    </button>
+                  </Link>
 
-                <p className="mt-3 line-clamp-3 text-sm leading-7 text-white/55">
-                  {startup.pitch_summary || startup.solution}
+                  <Link to={`/messages?startup=${startup.id}`}>
+                    <button className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#A7F36F] px-4 py-2 text-sm font-black text-black transition hover:bg-white">
+                      <MessageCircle size={15} />
+                      Chat
+                    </button>
+                  </Link>
+                </div>
+              </div>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                <SignalBox
+                  label="Score"
+                  value={startup.feasibility_score || 0}
+                  accent
+                />
+                <SignalBox
+                  label="Risk"
+                  value={startup.risk_level || "Medium"}
+                />
+                <SignalBox
+                  label="Funding"
+                  value={formatMoney(startup.required_investment)}
+                  accent
+                />
+                <SignalBox label="Location" value={startup.location || "N/A"} />
+              </div>
+
+              <div className="mt-5 rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-4">
+                <p className="text-xs font-semibold leading-5 text-[var(--text-secondary)]">
+                  Solution, use of funds, revenue assumptions, customer proof,
+                  and detailed AI report are reserved for founder conversation.
                 </p>
               </div>
-
-              <div className="p-5">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-[#F0FFE3] p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-emerald-800">
-                      Feasibility
-                    </p>
-                    <p className="mt-2 font-display text-3xl font-semibold text-emerald-950">
-                      {startup.feasibility_score}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                      Readiness
-                    </p>
-                    <p className="mt-2 font-display text-3xl font-semibold">
-                      {startup.investment_readiness_score}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs text-slate-500">Investment</p>
-                    <p className="mt-1 font-bold">
-                      NPR {Number(startup.required_investment).toLocaleString()}
-                    </p>
-                  </div>
-
-                  <div className="rounded-2xl bg-slate-50 p-4">
-                    <p className="text-xs text-slate-500">Location</p>
-                    <p className="mt-1 font-bold">{startup.location}</p>
-                  </div>
-                </div>
-
-                <Link to={`/investor/startups/${startup.id}`}>
-                  <Button className="mt-5 w-full bg-[#07120D] hover:bg-black">
-                    <Eye size={17} />
-                    View Startup
-                    <ArrowRight size={16} />
-                  </Button>
-                </Link>
-              </div>
-            </article>
+            </motion.article>
           ))}
         </section>
       )}

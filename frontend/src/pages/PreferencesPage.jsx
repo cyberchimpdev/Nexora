@@ -1,10 +1,12 @@
-import { Save, Settings2, SlidersHorizontal, WalletCards } from "lucide-react";
+import { Save, Settings2, WalletCards } from "lucide-react";
 import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 
 import AppLayout from "../components/common/AppLayout";
 import Button from "../components/common/Button";
 import Input from "../components/common/Input";
 import Select from "../components/common/Select";
+import Badge from "../components/common/Badge";
 import {
   getInvestorPreferences,
   saveInvestorPreferences,
@@ -19,6 +21,27 @@ function textToArray(value) {
     .split(",")
     .map((item) => item.trim())
     .filter(Boolean);
+}
+
+function PreferenceBlock({ title, description, children }) {
+  return (
+    <section className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
+      <div className="mb-5 flex items-center gap-3">
+        <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
+          <Settings2 size={21} />
+        </div>
+
+        <div>
+          <h2 className="font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
+            {title}
+          </h2>
+          <p className="text-sm text-[var(--text-secondary)]">{description}</p>
+        </div>
+      </div>
+
+      {children}
+    </section>
+  );
 }
 
 function PreferencesPage() {
@@ -72,13 +95,35 @@ function PreferencesPage() {
     setSaving(true);
     setError("");
 
+    const minBudget = Number(form.min_budget);
+    const maxBudget = Number(form.max_budget);
+    const minScore = Number(form.min_feasibility_score);
+
+    if (minBudget < 0 || maxBudget < 0) {
+      setError("Budget values cannot be negative.");
+      setSaving(false);
+      return;
+    }
+
+    if (maxBudget < minBudget) {
+      setError("Maximum budget must be greater than minimum budget.");
+      setSaving(false);
+      return;
+    }
+
+    if (minScore < 0 || minScore > 100) {
+      setError("Minimum feasibility score must be between 0 and 100.");
+      setSaving(false);
+      return;
+    }
+
     const payload = {
-      min_budget: Number(form.min_budget),
-      max_budget: Number(form.max_budget),
+      min_budget: minBudget,
+      max_budget: maxBudget,
       preferred_categories: textToArray(form.preferred_categories),
       preferred_locations: textToArray(form.preferred_locations),
       max_risk_level: form.max_risk_level,
-      min_feasibility_score: Number(form.min_feasibility_score),
+      min_feasibility_score: minScore,
       expected_return_preference: form.expected_return_preference,
     };
 
@@ -95,170 +140,175 @@ function PreferencesPage() {
   return (
     <AppLayout
       title="Investor Preferences"
-      description="Tune your deal flow filters and startup matching criteria."
+      description="Tune marketplace matching and startup recommendations."
     >
-      <section className="relative overflow-hidden rounded-[34px] bg-[#07120D] p-6 text-white shadow-xl shadow-slate-900/10 sm:p-8">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#A7F36F]/15 blur-[90px]" />
+      <motion.section
+        initial={{ opacity: 0, y: 26 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: "easeOut" }}
+        className="relative overflow-hidden rounded-[2.5rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm sm:p-8"
+      >
+        <div className="pointer-events-none absolute right-[-7rem] top-[-7rem] h-72 w-72 rounded-full bg-[#A7F36F]/20 blur-[110px]" />
 
-        <div className="relative z-10 grid gap-8 xl:grid-cols-[1fr_0.42fr] xl:items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#A7F36F]/20 bg-[#A7F36F]/10 px-4 py-2 text-sm font-semibold text-[#D6FFB8]">
-              <SlidersHorizontal size={16} />
-              Match Configuration
-            </div>
+        <div className="relative">
+          <Badge variant="success">Match Configuration</Badge>
 
-            <h2 className="mt-5 max-w-4xl font-display text-4xl font-semibold tracking-tight sm:text-5xl">
-              Tell Nexora what kind of startups you want to see.
-            </h2>
+          <h1 className="mt-5 max-w-4xl font-display text-4xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)] sm:text-5xl">
+            Control what startups appear first.
+          </h1>
 
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-white/58">
-              Your preferences control matched startups, dashboard
-              recommendations, and marketplace filtering logic.
-            </p>
-          </div>
-
-          <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur">
-            <WalletCards size={24} className="text-[#A7F36F]" />
-            <h3 className="mt-5 font-display text-2xl font-semibold">
-              Budget fit first
-            </h3>
-            <p className="mt-3 text-sm leading-7 text-white/55">
-              Concepts outside your investment range are excluded from primary
-              matches.
-            </p>
-          </div>
+          <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
+            Set your investment range, preferred sectors, locations, risk
+            tolerance, and minimum feasibility score.
+          </p>
         </div>
-      </section>
+      </motion.section>
 
       {loading ? (
-        <div className="mt-6 h-96 max-w-4xl animate-pulse rounded-[30px] border border-slate-200 bg-white" />
+        <div className="mt-6 h-96 animate-pulse rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)]" />
       ) : (
-        <form
-          onSubmit={handleSubmit}
-          className="mt-6 max-w-4xl rounded-[30px] border border-slate-200 bg-white p-6 shadow-sm sm:p-7"
-        >
-          <div className="mb-6 flex items-start gap-4 rounded-[26px] bg-[#F0FFE3] p-4">
-            <div className="rounded-2xl bg-[#07120D] p-3 text-[#A7F36F]">
-              <Settings2 size={22} />
-            </div>
-
-            <div>
-              <h2 className="font-display text-2xl font-semibold">
-                Matching Rules
-              </h2>
-              <p className="mt-1 text-sm leading-6 text-emerald-950/70">
-                Define your budget range, preferred sectors, locations, and
-                score threshold.
-              </p>
-            </div>
-          </div>
-
-          {saved ? (
-            <div className="mb-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+        <form onSubmit={handleSubmit} className="mt-6 space-y-6">
+          {saved && (
+            <div className="rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-sm font-bold text-emerald-500">
               Preferences saved successfully.
             </div>
-          ) : null}
+          )}
 
-          {error ? (
-            <div className="mb-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-600">
+          {error && (
+            <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-500">
               {error}
             </div>
-          ) : null}
+          )}
 
-          <div className="grid gap-5 md:grid-cols-2">
-            <Input
-              label="Minimum Budget"
-              type="number"
-              min="0"
-              value={form.min_budget}
-              onChange={(event) =>
-                updateField("min_budget", event.target.value)
-              }
-              required
-            />
+          <PreferenceBlock
+            title="Budget Range"
+            description="Only prioritize startups within this funding range."
+          >
+            <div className="grid gap-4 md:grid-cols-2">
+              <Input
+                label="Minimum Budget"
+                type="number"
+                min="0"
+                value={form.min_budget}
+                onChange={(event) =>
+                  updateField("min_budget", event.target.value)
+                }
+                required
+              />
 
-            <Input
-              label="Maximum Budget"
-              type="number"
-              min="0"
-              value={form.max_budget}
-              onChange={(event) =>
-                updateField("max_budget", event.target.value)
-              }
-              required
-            />
+              <Input
+                label="Maximum Budget"
+                type="number"
+                min="0"
+                value={form.max_budget}
+                onChange={(event) =>
+                  updateField("max_budget", event.target.value)
+                }
+                required
+              />
+            </div>
+          </PreferenceBlock>
 
-            <Input
-              label="Preferred Categories"
-              value={form.preferred_categories}
-              onChange={(event) =>
-                updateField("preferred_categories", event.target.value)
-              }
-              placeholder="Agriculture / Food, Education"
-              required
-            />
+          <PreferenceBlock
+            title="Sector & Location"
+            description="Use comma-separated values for categories and locations."
+          >
+            <div className="grid gap-4 md:grid-cols-2">
+              <Input
+                label="Preferred Categories"
+                value={form.preferred_categories}
+                onChange={(event) =>
+                  updateField("preferred_categories", event.target.value)
+                }
+                placeholder="Agriculture / Food, Education"
+                required
+              />
 
-            <Input
-              label="Preferred Locations"
-              value={form.preferred_locations}
-              onChange={(event) =>
-                updateField("preferred_locations", event.target.value)
-              }
-              placeholder="Nepal, Kathmandu"
-              required
-            />
+              <Input
+                label="Preferred Locations"
+                value={form.preferred_locations}
+                onChange={(event) =>
+                  updateField("preferred_locations", event.target.value)
+                }
+                placeholder="Nepal, Kathmandu"
+                required
+              />
+            </div>
+          </PreferenceBlock>
 
-            <Select
-              label="Maximum Risk Level"
-              value={form.max_risk_level}
-              onChange={(event) =>
-                updateField("max_risk_level", event.target.value)
-              }
-            >
-              <option value="low">Low only</option>
-              <option value="medium">Low to Medium</option>
-              <option value="high">Any risk level</option>
-            </Select>
+          <PreferenceBlock
+            title="Risk & Score"
+            description="Control the minimum quality threshold for matches."
+          >
+            <div className="grid gap-4 md:grid-cols-2">
+              <Select
+                label="Maximum Risk Level"
+                value={form.max_risk_level}
+                onChange={(event) =>
+                  updateField("max_risk_level", event.target.value)
+                }
+              >
+                <option value="low">Low only</option>
+                <option value="medium">Low to Medium</option>
+                <option value="high">Any risk level</option>
+              </Select>
 
-            <Input
-              label="Minimum Feasibility Score"
-              type="number"
-              min="0"
-              max="100"
-              value={form.min_feasibility_score}
-              onChange={(event) =>
-                updateField("min_feasibility_score", event.target.value)
-              }
-              required
-            />
-          </div>
+              <Input
+                label="Minimum Feasibility Score"
+                type="number"
+                min="0"
+                max="100"
+                value={form.min_feasibility_score}
+                onChange={(event) =>
+                  updateField("min_feasibility_score", event.target.value)
+                }
+                required
+              />
+            </div>
+          </PreferenceBlock>
 
-          <div className="mt-5">
+          <PreferenceBlock
+            title="Return Preference"
+            description="Describe what kind of return profile you prefer."
+          >
             <Input
               label="Expected Return Preference"
               value={form.expected_return_preference}
               onChange={(event) =>
                 updateField("expected_return_preference", event.target.value)
               }
+              placeholder="Medium-term sustainable return"
               required
             />
-          </div>
+          </PreferenceBlock>
 
-          <div className="mt-6 rounded-3xl bg-slate-50 p-5">
-            <h3 className="font-display text-xl font-semibold">
-              Current Matching Logic
-            </h3>
-            <p className="mt-2 text-sm leading-7 text-slate-600">
+          <section className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
+            <div className="mb-5 flex items-center gap-3">
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
+                <WalletCards size={21} />
+              </div>
+
+              <div>
+                <h2 className="font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
+                  Current Matching Logic
+                </h2>
+                <p className="text-sm text-[var(--text-secondary)]">
+                  How Nexora uses these preferences.
+                </p>
+              </div>
+            </div>
+
+            <p className="rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-5 text-sm font-semibold leading-7 text-[var(--text-secondary)]">
               Nexora prioritizes startups within your budget range, matching
               your categories and locations, below or equal to your maximum risk
               level, and above your selected feasibility score.
             </p>
-          </div>
+          </section>
 
           <Button
             type="submit"
             disabled={saving}
-            className="mt-6 bg-[#07120D] hover:bg-black"
+            className="bg-[#A7F36F] text-black hover:bg-white"
           >
             <Save size={17} />
             {saving ? "Saving..." : "Save Preferences"}
