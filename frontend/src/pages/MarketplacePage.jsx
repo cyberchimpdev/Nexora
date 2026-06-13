@@ -42,7 +42,7 @@ function SignalBox({ label, value, accent = false }) {
       </p>
 
       <p className="mt-1 font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
-        {value}
+        {value || "N/A"}
       </p>
     </div>
   );
@@ -61,9 +61,12 @@ function MarketplacePage() {
 
   useEffect(() => {
     async function loadStartups() {
+      setLoading(true);
+      setError("");
+
       try {
         const data = await getMarketplaceStartups();
-        setStartups(data);
+        setStartups(Array.isArray(data) ? data : []);
       } catch {
         setError("Failed to load marketplace startups.");
       } finally {
@@ -85,14 +88,18 @@ function MarketplacePage() {
 
     const filtered = startups.filter((startup) => {
       const name = startup.name?.toLowerCase() || "";
+      const category = startup.category?.toLowerCase() || "";
       const summary = startup.pitch_summary?.toLowerCase() || "";
       const problem = startup.problem?.toLowerCase() || "";
+      const location = startup.location?.toLowerCase() || "";
 
       const searchMatch =
         !query ||
         name.includes(query) ||
+        category.includes(query) ||
         summary.includes(query) ||
-        problem.includes(query);
+        problem.includes(query) ||
+        location.includes(query);
 
       const categoryMatch =
         filters.category === "all" || startup.category === filters.category;
@@ -139,8 +146,9 @@ function MarketplacePage() {
           </h1>
 
           <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
-            See concise public teasers, review investor signals, then open
-            details or chat when a startup matches your thesis.
+            Review concise startup teasers, compare investor-facing signals, and
+            open a founder conversation when the opportunity matches your
+            thesis.
           </p>
         </div>
       </motion.section>
@@ -150,11 +158,10 @@ function MarketplacePage() {
           <div className="relative">
             <Search
               size={17}
-              className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]"
+              className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-[var(--text-secondary)]"
             />
 
             <Input
-              label=""
               value={filters.search}
               onChange={(event) =>
                 setFilters((current) => ({
@@ -162,13 +169,12 @@ function MarketplacePage() {
                   search: event.target.value,
                 }))
               }
-              placeholder="Search by startup, category, or problem..."
+              placeholder="Search startup, category, problem, or location..."
               className="pl-11"
             />
           </div>
 
           <Select
-            label=""
             value={filters.sort}
             onChange={(event) =>
               setFilters((current) => ({
@@ -261,7 +267,7 @@ function MarketplacePage() {
               className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-[var(--shadow-soft)]"
             >
               <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                <div>
+                <div className="min-w-0">
                   <div className="flex flex-wrap gap-2">
                     <Badge variant="info">
                       {startup.category || "Startup"}
@@ -273,17 +279,17 @@ function MarketplacePage() {
                   </div>
 
                   <h2 className="mt-5 font-display text-3xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)]">
-                    {startup.name}
+                    {startup.name || "Untitled Startup"}
                   </h2>
 
                   <p className="mt-3 line-clamp-2 max-w-4xl text-sm leading-7 text-[var(--text-secondary)]">
-                    {startup.pitch_summary ||
-                      startup.problem ||
+                    {startup.problem ||
+                      startup.pitch_summary ||
                       "Founder has not added a public teaser yet."}
                   </p>
                 </div>
 
-                <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
                   <Link to={`/investor/startups/${startup.id}`}>
                     <button className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-[var(--border-soft)] bg-[var(--panel-soft)] px-4 py-2 text-sm font-black text-[var(--text-primary)] transition hover:bg-[var(--panel)]">
                       Details

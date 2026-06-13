@@ -1,18 +1,26 @@
 from rest_framework import serializers
+
 from .models import StartupConcept, StartupWatchlist
 
 
 class StartupConceptSerializer(serializers.ModelSerializer):
+    founder_id = serializers.IntegerField(source="founder.id", read_only=True)
     founder_name = serializers.CharField(source="founder.full_name", read_only=True)
     founder_email = serializers.EmailField(source="founder.email", read_only=True)
+
+    entrepreneur_id = serializers.IntegerField(source="founder.id", read_only=True)
+    entrepreneur_name = serializers.CharField(source="founder.full_name", read_only=True)
 
     class Meta:
         model = StartupConcept
         fields = [
             "id",
             "founder",
+            "founder_id",
             "founder_name",
             "founder_email",
+            "entrepreneur_id",
+            "entrepreneur_name",
             "name",
             "problem",
             "solution",
@@ -35,11 +43,15 @@ class StartupConceptSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
         read_only_fields = [
             "id",
             "founder",
+            "founder_id",
             "founder_name",
             "founder_email",
+            "entrepreneur_id",
+            "entrepreneur_name",
             "created_at",
             "updated_at",
         ]
@@ -50,5 +62,15 @@ class StartupWatchlistSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = StartupWatchlist
-        fields = ["id", "investor", "startup", "startup_detail", "created_at"]
-        read_only_fields = ["id", "investor", "created_at"]
+        fields = [
+            "id",
+            "investor",
+            "startup",
+            "startup_detail",
+            "created_at",
+        ]
+        read_only_fields = [
+            "id",
+            "investor",
+            "created_at",
+        ]

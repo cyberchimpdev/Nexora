@@ -9,6 +9,11 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from entrepreneurs.models import EntrepreneurProfile
+from entrepreneurs.serializers import EntrepreneurProfileSerializer
+from investors.models import InvestorProfile
+from investors.serializers import InvestorProfileSerializer
+
 from .models import User
 from .serializers import (
     GoogleLoginSerializer,
@@ -17,10 +22,6 @@ from .serializers import (
     UserSerializer,
     build_auth_response,
 )
-from entrepreneurs.models import EntrepreneurProfile
-from entrepreneurs.serializers import EntrepreneurProfileSerializer
-from investors.models import InvestorProfile
-from investors.serializers import InvestorProfileSerializer
 
 
 class RegisterView(APIView):
@@ -31,7 +32,11 @@ class RegisterView(APIView):
         serializer.is_valid(raise_exception=True)
 
         user = serializer.save()
-        return Response(build_auth_response(user), status=status.HTTP_201_CREATED)
+
+        return Response(
+            build_auth_response(user),
+            status=status.HTTP_201_CREATED,
+        )
 
 
 class LoginView(APIView):
@@ -42,7 +47,11 @@ class LoginView(APIView):
         serializer.is_valid(raise_exception=True)
 
         user = serializer.validated_data["user"]
-        return Response(build_auth_response(user), status=status.HTTP_200_OK)
+
+        return Response(
+            build_auth_response(user),
+            status=status.HTTP_200_OK,
+        )
 
 
 class GoogleLoginView(APIView):
@@ -53,7 +62,10 @@ class GoogleLoginView(APIView):
         serializer.is_valid(raise_exception=True)
 
         credential = serializer.validated_data["credential"]
-        selected_role = serializer.validated_data.get("role", User.Role.ENTREPRENEUR)
+        selected_role = serializer.validated_data.get(
+            "role",
+            User.Role.ENTREPRENEUR,
+        )
 
         try:
             payload = id_token.verify_oauth2_token(
@@ -89,14 +101,20 @@ class GoogleLoginView(APIView):
             user.set_unusable_password()
             user.save(update_fields=["password"])
 
-        return Response(build_auth_response(user), status=status.HTTP_200_OK)
+        return Response(
+            build_auth_response(user),
+            status=status.HTTP_200_OK,
+        )
 
 
 class MeView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return Response(UserSerializer(request.user).data)
+        return Response(
+            UserSerializer(request.user).data,
+            status=status.HTTP_200_OK,
+        )
 
 
 class PublicUserProfileView(APIView):
@@ -107,16 +125,28 @@ class PublicUserProfileView(APIView):
 
         if user.role == User.Role.ENTREPRENEUR:
             profile, _ = EntrepreneurProfile.objects.get_or_create(user=user)
-            serializer = EntrepreneurProfileSerializer(profile)
+            profile_data = EntrepreneurProfileSerializer(profile).data
         else:
             profile, _ = InvestorProfile.objects.get_or_create(user=user)
-            serializer = InvestorProfileSerializer(profile)
+            profile_data = InvestorProfileSerializer(profile).data
 
-        return Response({"role": user.role, "profile": serializer.data})
+        return Response(
+            {
+                "id": user.id,
+                "full_name": user.full_name,
+                "email": user.email,
+                "role": user.role,
+                "profile": profile_data,
+            },
+            status=status.HTTP_200_OK,
+        )
 
 
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        return Response({"detail": "Logged out successfully."})
+        return Response(
+            {"detail": "Logged out successfully."},
+            status=status.HTTP_200_OK,
+        )

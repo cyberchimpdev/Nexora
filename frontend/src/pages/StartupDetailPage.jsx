@@ -6,6 +6,7 @@ import {
   ShieldAlert,
   Sparkles,
   Target,
+  UserRound,
 } from "lucide-react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
@@ -46,6 +47,10 @@ function StartupDetailPage() {
 
   useEffect(() => {
     async function loadStartup() {
+      setLoading(true);
+      setError("");
+      setNotice("");
+
       try {
         const data = await getStartup(id);
         setStartup(data);
@@ -75,7 +80,23 @@ function StartupDetailPage() {
     );
   }, [startup]);
 
+  const founderId = useMemo(() => {
+    if (!startup) return null;
+
+    return (
+      startup.founder ||
+      startup.founder_id ||
+      startup.entrepreneur ||
+      startup.entrepreneur_id ||
+      startup.user ||
+      startup.user_id ||
+      null
+    );
+  }, [startup]);
+
   const handleWatchlist = async () => {
+    if (!startup?.id || actionLoading) return;
+
     setActionLoading("watchlist");
     setError("");
     setNotice("");
@@ -85,7 +106,7 @@ function StartupDetailPage() {
       setNotice("Startup added to watchlist.");
     } catch (err) {
       setError(
-        err.response?.data?.detail || "Failed to add startup to watchlist.",
+        err?.response?.data?.detail || "Failed to add startup to watchlist.",
       );
     } finally {
       setActionLoading("");
@@ -93,6 +114,8 @@ function StartupDetailPage() {
   };
 
   const handleStartChat = async () => {
+    if (!startup?.id || actionLoading) return;
+
     setActionLoading("chat");
     setError("");
     setNotice("");
@@ -106,10 +129,19 @@ function StartupDetailPage() {
 
       navigate("/messages");
     } catch (err) {
-      setError(err.response?.data?.detail || "Failed to start conversation.");
+      setError(err?.response?.data?.detail || "Failed to start conversation.");
     } finally {
       setActionLoading("");
     }
+  };
+
+  const openFounderProfile = () => {
+    if (!founderId) {
+      setError("Founder profile is not available for this startup.");
+      return;
+    }
+
+    navigate(`/profile/${founderId}`);
   };
 
   if (notFound) return <Navigate to="/investor/marketplace" replace />;
@@ -132,7 +164,7 @@ function StartupDetailPage() {
 
   return (
     <AppLayout
-      title={startup.name}
+      title={startup.name || "Startup Detail"}
       description="Review startup opportunity signals and start a founder conversation."
     >
       <Link
@@ -176,12 +208,35 @@ function StartupDetailPage() {
             </div>
 
             <h1 className="mt-5 max-w-4xl font-display text-4xl font-black leading-tight tracking-[-0.06em] text-[var(--text-primary)] sm:text-5xl">
-              {startup.name}
+              {startup.name || "Untitled Startup"}
             </h1>
 
             <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
               {publicSummary}
             </p>
+
+            <button
+              type="button"
+              onClick={openFounderProfile}
+              className="mt-6 flex w-fit items-center gap-3 rounded-2xl border border-[var(--border-soft)] bg-[var(--panel-soft)] px-4 py-3 transition hover:border-[#A7F36F] hover:bg-[#A7F36F]/10"
+            >
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
+                <UserRound size={18} />
+              </div>
+
+              <div className="text-left">
+                <p className="text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+                  Founder
+                </p>
+
+                <p className="text-sm font-black text-[var(--text-primary)]">
+                  {startup.entrepreneur_name ||
+                    startup.founder_name ||
+                    startup.user_name ||
+                    "View Founder Profile"}
+                </p>
+              </div>
+            </button>
 
             <div className="mt-7 flex flex-col gap-3 sm:flex-row">
               <Button

@@ -1,6 +1,16 @@
-import { Save, User, UserRound, WalletCards } from "lucide-react";
+import {
+  ArrowLeft,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Save,
+  ShieldCheck,
+  User,
+  UserRound,
+  WalletCards,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
 
 import AppLayout from "../components/common/AppLayout";
@@ -17,15 +27,46 @@ import {
   updateInvestorProfile,
 } from "../services/profileService";
 
-function InfoBox({ label, value }) {
+function normalizeProfile(data) {
+  if (!data) return null;
+
+  return {
+    ...data,
+    ...(data.profile || {}),
+    user: data.user || null,
+    role: data.role || data.user?.role || data.profile?.role || "user",
+    full_name:
+      data.full_name ||
+      data.user?.full_name ||
+      data.profile?.full_name ||
+      "Nexora User",
+    email: data.email || data.user?.email || data.profile?.email || "",
+  };
+}
+
+function InfoBox({ label, value, icon: Icon }) {
   return (
     <div className="rounded-[1.5rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-5">
-      <p className="text-xs font-black uppercase tracking-wide text-[var(--text-secondary)]">
-        {label}
-      </p>
+      <div className="flex items-center gap-2">
+        {Icon && <Icon size={15} className="text-emerald-500" />}
+        <p className="text-xs font-black uppercase tracking-wide text-[var(--text-secondary)]">
+          {label}
+        </p>
+      </div>
+
       <p className="mt-2 text-sm font-bold leading-7 text-[var(--text-primary)]">
         {value || "Not provided"}
       </p>
+    </div>
+  );
+}
+
+function ProfileAvatar({ role }) {
+  const isInvestor = role === "investor";
+
+  return (
+    <div className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-[#A7F36F] text-black">
+      {isInvestor ? <WalletCards size={28} /> : <User size={28} />}
     </div>
   );
 }
@@ -65,17 +106,17 @@ function ProfilePage() {
       try {
         if (isPublicView) {
           const data = await getPublicProfile(userId);
-          setPublicProfile({
-            role: data?.role,
-            ...(data?.profile || {}),
-          });
+          setPublicProfile(normalizeProfile(data));
         } else {
           const data =
             user?.role === "investor"
               ? await getInvestorProfile()
               : await getEntrepreneurProfile();
 
-          setForm((current) => ({ ...current, ...data }));
+          setForm((current) => ({
+            ...current,
+            ...data,
+          }));
         }
       } catch {
         setError("Failed to load profile.");
@@ -126,29 +167,40 @@ function ProfilePage() {
     }
   };
 
-  const displayName = isPublicView
-    ? publicProfile?.full_name ||
-      publicProfile?.user?.full_name ||
-      "Nexora User"
-    : user?.full_name || "Nexora User";
+  const profile = isPublicView
+    ? publicProfile
+    : {
+        ...form,
+        role: user?.role,
+        full_name: user?.full_name,
+        email: user?.email,
+      };
 
-  const displayEmail = isPublicView
-    ? publicProfile?.email || publicProfile?.user?.email || ""
-    : user?.email || "";
-
-  const displayRole = isPublicView
-    ? publicProfile?.user?.role || publicProfile?.role || "user"
-    : user?.role || "user";
+  const displayName = profile?.full_name || "Nexora User";
+  const displayEmail = profile?.email || "";
+  const displayRole = profile?.role || "user";
+  const isInvestor = displayRole === "investor";
 
   return (
     <AppLayout
       title={isPublicView ? "Public Profile" : "Profile"}
       description={
         isPublicView
-          ? "Review founder or investor identity."
+          ? "Review founder or investor identity before continuing the conversation."
           : "Manage your public Nexora identity."
       }
     >
+      {isPublicView && (
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="mb-6 inline-flex items-center gap-2 text-sm font-black text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]"
+        >
+          <ArrowLeft size={16} />
+          Back
+        </button>
+      )}
+
       <motion.section
         initial={{ opacity: 0, y: 26 }}
         animate={{ opacity: 1, y: 0 }}
@@ -162,7 +214,7 @@ function ProfilePage() {
             <Badge variant="success">
               {isPublicView
                 ? "Profile Showcase"
-                : user?.role === "investor"
+                : isInvestor
                   ? "Investor Profile"
                   : "Founder Profile"}
             </Badge>
@@ -175,65 +227,76 @@ function ProfilePage() {
 
             <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--text-secondary)]">
               {isPublicView
-                ? "A focused public profile helps users understand who they are before starting a conversation."
+                ? "Use this profile to understand the person behind the conversation."
                 : "Your profile helps founders and investors understand your background before conversations begin."}
             </p>
           </div>
 
           <div className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel-soft)] p-5">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-[var(--text-secondary)]">
-              Account
-            </p>
-            <p className="mt-3 font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
-              {displayName}
-            </p>
-            <p className="mt-2 text-sm text-[var(--text-secondary)]">
-              {displayEmail}
-            </p>
-            <p className="mt-3 text-xs font-black uppercase tracking-[0.2em] text-emerald-500">
-              {displayRole}
-            </p>
+            <div className="flex items-center gap-4">
+              <ProfileAvatar role={displayRole} />
+
+              <div className="min-w-0">
+                <p className="truncate font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
+                  {displayName}
+                </p>
+
+                <p className="mt-1 truncate text-sm text-[var(--text-secondary)]">
+                  {displayEmail}
+                </p>
+
+                <p className="mt-3 text-xs font-black uppercase tracking-[0.2em] text-emerald-500">
+                  {displayRole}
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </motion.section>
+
+      {error && (
+        <div className="mt-6 rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-500">
+          {error}
+        </div>
+      )}
 
       {loading ? (
         <div className="mt-6 h-96 animate-pulse rounded-[2.5rem] border border-[var(--border-soft)] bg-[var(--panel)]" />
       ) : isPublicView ? (
         <section className="mt-6 space-y-6">
           <section className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
-            <div className="flex items-center gap-4">
-              <div className="grid h-16 w-16 place-items-center rounded-3xl bg-[#A7F36F] text-black">
-                {publicProfile?.organization_name ||
-                publicProfile?.investor_type ? (
-                  <WalletCards size={28} />
-                ) : (
-                  <User size={28} />
-                )}
+            <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-4">
+                <ProfileAvatar role={displayRole} />
+
+                <div>
+                  <h2 className="font-display text-3xl font-black tracking-[-0.06em] text-[var(--text-primary)]">
+                    {displayName}
+                  </h2>
+
+                  <p className="mt-1 text-sm text-[var(--text-secondary)]">
+                    {isInvestor ? "Investor" : "Founder"} on Nexora
+                  </p>
+                </div>
               </div>
 
-              <div>
-                <h2 className="font-display text-3xl font-black tracking-[-0.06em] text-[var(--text-primary)]">
-                  {displayName}
-                </h2>
-                <p className="mt-1 text-sm text-[var(--text-secondary)]">
-                  {displayEmail}
-                </p>
-              </div>
+              <Link to="/messages">
+                <Button className="bg-[#A7F36F] text-black hover:bg-white">
+                  <MessageCircle size={17} />
+                  Back to Messages
+                </Button>
+              </Link>
             </div>
 
-            <div className="mt-6 grid gap-3 md:grid-cols-2">
-              <InfoBox label="Role" value={displayRole} />
-              <InfoBox label="Location" value={publicProfile?.location} />
+            <div className="mt-6 grid gap-3 md:grid-cols-3">
+              <InfoBox label="Role" value={displayRole} icon={ShieldCheck} />
+              <InfoBox label="Email" value={displayEmail} icon={Mail} />
+              <InfoBox
+                label="Location"
+                value={profile?.location}
+                icon={MapPin}
+              />
             </div>
-
-            <Button
-              type="button"
-              onClick={() => navigate("/profile")}
-              className="mt-6 bg-[#A7F36F] text-black hover:bg-white"
-            >
-              Back to my profile
-            </Button>
           </section>
 
           <section className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
@@ -242,38 +305,31 @@ function ProfilePage() {
             </h2>
 
             <div className="mt-5 space-y-4">
-              {publicProfile?.organization_name ||
-              publicProfile?.investor_type ? (
-                <div className="grid gap-4 md:grid-cols-2">
+              {isInvestor ? (
+                <>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <InfoBox
+                      label="Organization"
+                      value={profile?.organization_name}
+                    />
+                    <InfoBox
+                      label="Investor Type"
+                      value={profile?.investor_type}
+                    />
+                  </div>
+
                   <InfoBox
-                    label="Organization"
-                    value={publicProfile.organization_name}
+                    label="Investment Focus"
+                    value={profile?.short_bio}
                   />
-                  <InfoBox
-                    label="Investor Type"
-                    value={publicProfile.investor_type}
-                  />
-                </div>
-              ) : null}
-
-              {publicProfile?.founder_type ? (
-                <InfoBox
-                  label="Founder Type"
-                  value={publicProfile.founder_type}
-                />
-              ) : null}
-
-              {publicProfile?.short_bio ? (
-                <InfoBox label="Bio" value={publicProfile.short_bio} />
-              ) : null}
-
-              {publicProfile?.bio ? (
-                <InfoBox label="Founder Bio" value={publicProfile.bio} />
-              ) : null}
-
-              {publicProfile?.skills ? (
-                <InfoBox label="Skills" value={publicProfile.skills} />
-              ) : null}
+                </>
+              ) : (
+                <>
+                  <InfoBox label="Founder Type" value={profile?.founder_type} />
+                  <InfoBox label="Founder Bio" value={profile?.bio} />
+                  <InfoBox label="Skills" value={profile?.skills} />
+                </>
+              )}
             </div>
           </section>
         </section>
@@ -285,16 +341,10 @@ function ProfilePage() {
             </div>
           )}
 
-          {error && (
-            <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-500">
-              {error}
-            </div>
-          )}
-
           <section className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
             <div className="mb-5 flex items-center gap-3">
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-[#A7F36F] text-black">
-                {user?.role === "investor" ? (
+                {isInvestor ? (
                   <WalletCards size={21} />
                 ) : (
                   <UserRound size={21} />
@@ -317,16 +367,12 @@ function ProfilePage() {
               <InfoBox label="Role" value={user?.role} />
               <InfoBox
                 label="Profile Type"
-                value={
-                  user?.role === "investor"
-                    ? "Startup Reviewer"
-                    : "Startup Founder"
-                }
+                value={isInvestor ? "Startup Reviewer" : "Startup Founder"}
               />
             </div>
           </section>
 
-          {user?.role === "investor" ? (
+          {isInvestor ? (
             <section className="rounded-[2rem] border border-[var(--border-soft)] bg-[var(--panel)] p-6 shadow-sm">
               <h2 className="font-display text-2xl font-black tracking-[-0.05em] text-[var(--text-primary)]">
                 Investor Details
